@@ -23,6 +23,29 @@ async function profile(uid){const s=await profileRef(uid).get();demand(s.exists,
 async function instructor(req){const p=await profile(req.user.uid);demand(p.role==='instructor','Instructor access required',403);return p;}
 async function owner(req){await instructor(req);const ref=db.doc(`classes/${req.params.classId}`);const s=await ref.get();demand(s.exists&&s.data().owner===req.user.uid,'Class not found',404);return ref;}
 route('post','/account',async req=>{const ref=profileRef(req.user.uid);return db.runTransaction(async tx=>{const s=await tx.get(ref);if(s.exists)return s.data();const p=emptyProfile(text(req.body.name,'name',30));const emails=(process.env.INSTRUCTOR_EMAILS||'').split(',').map(v=>v.trim().toLowerCase());if(req.user.email_verified&&emails.includes(req.user.email?.toLowerCase()))p.role='instructor';tx.create(ref,p);return p;});});
+// Private Classic saves are independent of server-graded class and league scores.
+const classicSave = uid => profileRef(uid).collection('saves').doc('classic');
+route('get','/saves/classic',async req => {
+  const doc = await classicSave(req.user.uid).get();
+  return doc.data() ?? {revision:0, snapshot:null};
+});
+route('put','/saves/classic',async req => {
+  const {revision, snapshot} = req.body ?? {};
+  demand(Number.isSafeInteger(revision) && revision >= 0, 'Invalid revision');
+  demand(typeof snapshot === 'string' && Buffer.byteLength(snapshot) <= 512000, 'Invalid save size');
+  let data;
+  try { data = JSON.parse(snapshot); } catch { throw new Problem(400,'Invalid save'); }
+  demand(data?.schemaVersion === 1 && typeof data.name === 'string' &&
+      Array.isArray(data.completedLessonIds) && Number.isSafeInteger(data.xp), 'Invalid save');
+  const ref = classicSave(req.user.uid);
+  return db.runTransaction(async tx => {
+    const current = (await tx.get(ref)).data();
+    if (current?.snapshot === snapshot) return {revision:current.revision};
+    demand((current?.revision ?? 0) === revision, 'Progress changed on another device.', 409);
+    tx.set(ref,{revision:revision+1,snapshot});
+    return {revision:revision+1};
+  });
+});
 route('get','/me',async req=>profile(req.user.uid));
 route('put','/me',async req=>{const patch={};if(req.body.name!=null)patch.name=text(req.body.name,'name',30);if(req.body.dailyGoal!=null){demand([5,10,15].includes(req.body.dailyGoal),'Invalid daily goal');patch.dailyGoal=req.body.dailyGoal;}if(req.body.sound!=null){demand(typeof req.body.sound==='boolean','Invalid sound preference');patch.sound=req.body.sound;}
 if(req.body.leagueOptIn!=null){

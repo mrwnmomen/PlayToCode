@@ -1,7 +1,7 @@
 name: playtocode
 description: A C++ learning companion for non-CS students.
 publish_to: none
-version: 1.0.16+17
+version: 1.0.19+20
 environment:
   sdk: '>=3.5.0 <4.0.0'
 dependencies:

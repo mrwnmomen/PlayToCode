@@ -71,7 +71,8 @@ class _OnlinePortalState extends State<OnlinePortal> {
 
 class AccountScreen extends StatefulWidget {
   final CloudService cloud;
-  const AccountScreen({super.key, required this.cloud});
+  final VoidCallback? openLab;
+  const AccountScreen({super.key, required this.cloud, this.openLab});
   @override
   State<AccountScreen> createState() => _AccountScreenState();
 }
@@ -216,7 +217,9 @@ class _AccountScreenState extends State<AccountScreen> {
                                                   CloudService.explain(e));
                                             }
                                           },
-                                    child: const Text('Forgot password?'))
+                                    child: const Text('Forgot password?')),
+                                if(widget.openLab != null)
+                                  OutlinedButton.icon(onPressed: busy ? null : widget.openLab, icon: const Icon(Icons.science_rounded), label: const Text('Open Lab'))
                               ])))))));
 }
 

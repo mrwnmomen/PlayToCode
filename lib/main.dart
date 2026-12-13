@@ -400,7 +400,8 @@ class _WelcomeState extends State<Welcome> {
 
 class Foundry extends StatefulWidget {
   final AppState state;
-  const Foundry({super.key, required this.state});
+  final Widget? cloudPanel;
+  const Foundry({super.key, required this.state, this.cloudPanel});
   @override
   State<Foundry> createState() => _FoundryState();
 }
@@ -984,6 +985,10 @@ class _FoundryState extends State<Foundry> {
                     ]))
                 ])),
             const SizedBox(height: 24),
+            if (widget.cloudPanel != null) ...[
+              widget.cloudPanel!,
+              const SizedBox(height: 24),
+            ],
             caption('REVIEW'),
             const SizedBox(height: 10),
             Panel(
@@ -1080,10 +1085,10 @@ class _FoundryState extends State<Foundry> {
                   ListTile(
                       leading: const Icon(Icons.info_outline,
                           size: 28, color: menuAccent),
-                      title: Text(s.temporary
+                      title: Text(widget.cloudPanel != null ? "Private Classic progress" : s.temporary
                           ? 'Temporary preview'
                           : 'Your progress stays with you'),
-                      subtitle: Text(s.temporary
+                      subtitle: Text(widget.cloudPanel != null ? "Classic progress and settings sync to your account. Weekly previews and Lab changes stay separate. Restoring or resetting replaces your Classic progress." : s.temporary
                           ? 'Lab practice lasts for this session. Back up Classic progress before closing the app.'
                           : 'Saved on this device. Closing the app keeps completed lessons and your current practice session. Clearing browser/app data removes this progress.')),
                   const Divider(),
@@ -1099,7 +1104,7 @@ class _FoundryState extends State<Foundry> {
                           size: 28, color: menuAccent),
                       title: const Text('Restore a backup'),
                       subtitle: const Text(
-                          'Replace this device’s progress from a saved backup'),
+                          'Replace Classic progress from a saved backup'),
                       onTap: importProgress),
                   const Divider(),
                   ListTile(

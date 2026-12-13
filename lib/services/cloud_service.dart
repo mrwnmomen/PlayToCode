@@ -66,6 +66,7 @@ class CloudService extends ChangeNotifier {
               defaultValue: '123456789'),
           projectId: projectId,
           authDomain: '$projectId.firebaseapp.com',
+          iosBundleId: String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID'),
         ));
       }
       if (emulator) await auth.useAuthEmulator(host, 9099);
@@ -119,7 +120,13 @@ class CloudService extends ChangeNotifier {
     profile =
         await call('/account', method: 'POST', data: {'name': name.trim()})
             as Map<String, dynamic>;
-    if (!emulator) await auth.currentUser!.sendEmailVerification();
+    if (!emulator) {
+      try {
+        await auth.currentUser!.sendEmailVerification();
+      } on FirebaseAuthException {
+        // The profile already exists. Email delivery can be retried in Profile.
+      }
+    }
     notifyListeners();
   }
 

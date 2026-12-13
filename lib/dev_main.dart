@@ -11,7 +11,7 @@ import 'main.dart' show Foundry, Welcome, playToCodeTheme, ink, yellow;
 import 'screens/lesson_screen.dart';
 import 'services/app_state.dart';
 
-const labVersion = '1.0.16+17';
+const labVersion = '1.0.19+20';
 
 Future<void> main() async {
   // Use AOT on a physical phone so Home Screen launches need no debugger.
@@ -764,7 +764,13 @@ class _DeskState extends State<Desk> {
                             1 => course(),
                             2 => sessions(),
                             _ => tools()
-                          }
+                          },
+                          section('What’s new · v$labVersion', const [
+                            Text('• Open Lab from sign-in or your Cloud profile.'),
+                            Text('• Email sign-in and password reset in Cloud.'),
+                            Text('• Classic lessons, XP, streaks and settings sync privately.'),
+                            Text('• Lab experiments stay separate from account saves.'),
+                          ]),
                         ])))),
         bottomNavigationBar: Theme(
             data: Theme.of(context)
