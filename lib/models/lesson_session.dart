@@ -4,6 +4,7 @@ class LessonSession {
   final DateTime startedAt;
   int index;
   int? selectedIndex;
+  String typed;
   List<int> order;
   bool checked;
   final Map<String, bool> answers;
@@ -18,6 +19,7 @@ class LessonSession {
     DateTime? startedAt,
     this.index = 0,
     this.selectedIndex,
+    this.typed = '',
     this.order = const [],
     this.checked = false,
     Map<String, bool>? answers,
@@ -33,6 +35,7 @@ class LessonSession {
         'startedAt': startedAt.toIso8601String(),
         'index': index,
         'selectedIndex': selectedIndex,
+        if (typed.isNotEmpty) 'typed': typed,
         'order': order,
         'checked': checked,
         'answers': answers,
@@ -45,6 +48,7 @@ class LessonSession {
         startedAt: DateTime.parse(j['startedAt'] as String),
         index: j['index'] as int,
         selectedIndex: j['selectedIndex'] as int?,
+        typed: j['typed'] as String? ?? '',
         order: (j['order'] as List).cast<int>(),
         checked: j['checked'] as bool,
         originalAnswers: j['originalAnswers'] == null

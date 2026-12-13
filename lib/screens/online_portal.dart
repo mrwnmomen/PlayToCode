@@ -1,3 +1,4 @@
+import 'package:playtocode/widgets/verify_email.dart';
 import '../widgets/current_lesson_jump.dart';
 import '../widgets/order_editor.dart';
 import '../widgets/weekly.dart';
@@ -218,8 +219,11 @@ class _AccountScreenState extends State<AccountScreen> {
                                             }
                                           },
                                     child: const Text('Forgot password?')),
-                                if(widget.openLab != null)
-                                  OutlinedButton.icon(onPressed: busy ? null : widget.openLab, icon: const Icon(Icons.science_rounded), label: const Text('Open Lab'))
+                                if (widget.openLab != null)
+                                  OutlinedButton.icon(
+                                      onPressed: busy ? null : widget.openLab,
+                                      icon: const Icon(Icons.science_rounded),
+                                      label: const Text('Open Lab'))
                               ])))))));
 }
 
@@ -346,86 +350,84 @@ class _LearningHomeState extends State<LearningHome> {
                         onPressed: reload, child: const Text('Try again'))
                   ]))
                 : CurrentLessonJump(
-                    child: CurrentLessonJump(child:UnderBarContent(
-                        color: bg,
-                        child: Builder(
-                            builder: (body) => RefreshIndicator(
-                                edgeOffset: MediaQuery.paddingOf(body).top,
-                                onRefresh: reload,
-                                child: ListView(
-                                    key: PageStorageKey('connected-$tab'),
-                                    padding: UnderBarContent.listPadding(body,
-                                        horizontal:
-                                            ((MediaQuery.sizeOf(c).width -
+                    child: CurrentLessonJump(
+                        child: UnderBarContent(
+                            color: bg,
+                            child: Builder(
+                                builder: (body) => RefreshIndicator(
+                                    edgeOffset: MediaQuery.paddingOf(body).top,
+                                    onRefresh: reload,
+                                    child: ListView(
+                                        key: PageStorageKey('connected-$tab'),
+                                        padding: UnderBarContent.listPadding(
+                                            body,
+                                            horizontal: ((MediaQuery.sizeOf(c)
+                                                            .width -
                                                         720) /
                                                     2)
                                                 .clamp(20.0, double.infinity),
-                                        top: 20),
-                                    children: [
-                                      if (p['activeSession'] != null)
-                                        Card(
-                                            child: ListTile(
-                                                title: const Text(
-                                                    'Continue your unfinished lesson'),
-                                                leading: const Icon(
-                                                    Icons.play_circle),
-                                                onTap: resumeLesson,
-                                                trailing: IconButton(
-                                                    tooltip:
-                                                        'Discard unfinished lesson',
-                                                    icon: const Icon(Icons
-                                                        .delete_outline_rounded),
-                                                    onPressed:
-                                                        () => action(() async {
-                                                              final confirm = await showDialog<
-                                                                      bool>(
-                                                                  context: c,
-                                                                  builder: (d) =>
-                                                                      AlertDialog(
-                                                                          title: const Text(
-                                                                              'Discard this lesson?'),
-                                                                          content:
-                                                                              const Text('You will lose your answers for this session.'),
-                                                                          actions: [
-                                                                            TextButton(
-                                                                                onPressed: () => Navigator.pop(d),
-                                                                                child: const Text('Cancel')),
-                                                                            FilledButton(
-                                                                                onPressed: () => Navigator.pop(d, true),
-                                                                                child: const Text('Discard session'))
-                                                                          ]));
-                                                              if (confirm !=
-                                                                      true ||
-                                                                  !mounted)
-                                                                return;
-                                                              await cloud.call(
-                                                                  '/sessions/${p['activeSession']}',
-                                                                  method:
-                                                                      'DELETE');
-                                                              await cloud
-                                                                  .refresh();
-                                                            })))),
-                                      Text(
-                                          [
-                                            'Classic Campaign',
-                                            'Classroom',
-                                            'This week’s league',
-                                            'Rewards and achievements',
-                                            'Your profile'
-                                          ][tab],
-                                          style: Theme.of(c)
-                                              .textTheme
-                                              .headlineMedium),
-                                      const SizedBox(height: 16),
-                                      ...switch (tab) {
-                                        0 =>
-                                          campaignWidgets(classic!, 'classic'),
-                                        1 => weeklyWidgets(),
-                                        2 => leagueWidgets(),
-                                        3 => rewardWidgets(),
-                                        _ => profileWidgets()
-                                      }
-                                    ])))))),
+                                            top: 20),
+                                        children: [
+                                          if (p['activeSession'] != null)
+                                            Card(
+                                                child: ListTile(
+                                                    title: const Text(
+                                                        'Continue your unfinished lesson'),
+                                                    leading: const Icon(
+                                                        Icons.play_circle),
+                                                    onTap: resumeLesson,
+                                                    trailing: IconButton(
+                                                        tooltip:
+                                                            'Discard unfinished lesson',
+                                                        icon: const Icon(Icons
+                                                            .delete_outline_rounded),
+                                                        onPressed:
+                                                            () => action(
+                                                                    () async {
+                                                                  final confirm = await showDialog<
+                                                                          bool>(
+                                                                      context:
+                                                                          c,
+                                                                      builder: (d) =>
+                                                                          AlertDialog(
+                                                                              title: const Text('Discard this lesson?'),
+                                                                              content: const Text('You will lose your answers for this session.'),
+                                                                              actions: [
+                                                                                TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
+                                                                                FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Discard session'))
+                                                                              ]));
+                                                                  if (confirm !=
+                                                                          true ||
+                                                                      !mounted)
+                                                                    return;
+                                                                  await cloud.call(
+                                                                      '/sessions/${p['activeSession']}',
+                                                                      method:
+                                                                          'DELETE');
+                                                                  await cloud
+                                                                      .refresh();
+                                                                })))),
+                                          Text(
+                                              [
+                                                'Classic Campaign',
+                                                'Classroom',
+                                                'This week’s league',
+                                                'Rewards and achievements',
+                                                'Your profile'
+                                              ][tab],
+                                              style: Theme.of(c)
+                                                  .textTheme
+                                                  .headlineMedium),
+                                          const SizedBox(height: 16),
+                                          ...switch (tab) {
+                                            0 => campaignWidgets(
+                                                classic!, 'classic'),
+                                            1 => weeklyWidgets(),
+                                            2 => leagueWidgets(),
+                                            3 => rewardWidgets(),
+                                            _ => profileWidgets()
+                                          }
+                                        ])))))),
         bottomNavigationBar: Padding(
             padding: EdgeInsets.only(
                 bottom: kIsWeb && CloudService.emulator ? 44 : 0),
@@ -595,7 +597,11 @@ class _LearningHomeState extends State<LearningHome> {
       OutlinedButton.icon(
           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
           onPressed: () async {
-            final chosen = await showSyllabus(context, mapState);
+            final chosen =
+                await showSyllabus(context, mapState, questionCounts: {
+              for (final item in sourceLessons)
+                item['id'] as String: (item['questions'] as List).length
+            });
             if (mounted && chosen != null) {
               await openLesson(
                   sourceLessons.firstWhere((l) => l['id'] == chosen.id));
@@ -896,10 +902,7 @@ class _LearningHomeState extends State<LearningHome> {
         TextButton(
             onPressed: () => action(() => cloud.resetPassword()),
             child: const Text('Send password reset email')),
-        if (!cloud.emailVerified)
-          TextButton(
-              onPressed: () => action(cloud.requestEmailVerification),
-              child: const Text('Verify email')),
+        VerifyEmail(cloud),
         OutlinedButton(
             onPressed: () => action(cloud.signOut),
             child: const Text('Sign out')),

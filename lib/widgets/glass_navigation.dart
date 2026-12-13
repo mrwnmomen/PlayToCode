@@ -228,39 +228,40 @@ class UnderBarContent extends StatelessWidget {
     final bars = MediaQuery.paddingOf(context);
     Widget shade(bool top) {
       final extent = top ? bars.top : bars.bottom;
-      // Keep the status area calm while the map stays visible between the pills.
-      final transparent = color.withValues(alpha: 0);
+      // Match the safe areas and continue the transition beyond the controls.
+      final start = top ? Alignment.topCenter : Alignment.bottomCenter;
+      final end = top ? Alignment.bottomCenter : Alignment.topCenter;
+      final opacity = top && textHeader
+          ? const [.98, .96, .92, .73, .38, .09, 0.0]
+          : const [.81, .69, .50, .30, .13, .03, 0.0];
       return Positioned(
           top: top ? 0 : null,
           bottom: top ? null : 0,
           left: 0,
           right: 0,
-          height: extent + (top ? 6 : 12),
+          height: extent + (top ? 28 : 32),
           child: IgnorePointer(
-              child: DecoratedBox(
-                  decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                          begin: top
-                              ? Alignment.topCenter
-                              : Alignment.bottomCenter,
-                          end: top
-                              ? Alignment.bottomCenter
-                              : Alignment.topCenter,
-                          stops: const [
-                0,
-                .18,
-                .38,
-                .62,
-                .82,
-                1
-              ],
-                          colors: [
-                for (final alpha in (top && textHeader
-                    ? const [.97, .96, .93, .86, .45]
-                    : const [.64, .60, .48, .26, .08]))
-                  color.withValues(alpha: alpha),
-                transparent
-              ])))));
+              child: ClipRect(
+                  child: _EdgeBlur(
+            top: top,
+            child: DecoratedBox(
+                decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                        begin: start,
+                        end: end,
+                        stops: const [
+                  0,
+                  .22,
+                  .42,
+                  .60,
+                  .76,
+                  .90,
+                  1
+                ],
+                        colors: [
+                  for (final alpha in opacity) color.withValues(alpha: alpha)
+                ]))),
+          ))));
     }
 
     return Stack(fit: StackFit.expand, children: [
@@ -268,5 +269,52 @@ class UnderBarContent extends StatelessWidget {
       if (bars.top > 0) shade(true),
       if (bars.bottom > 0) shade(false)
     ]);
+  }
+}
+
+// Keep the overlay independent of the filter. A ShaderMask above a
+// BackdropFilter creates an isolated layer and can hide the backdrop.
+class _EdgeBlur extends StatefulWidget {
+  const _EdgeBlur({required this.top, required this.child});
+  final bool top;
+  final Widget child;
+  @override
+  State<_EdgeBlur> createState() => _EdgeBlurState();
+}
+
+class _EdgeBlurState extends State<_EdgeBlur> {
+  static final _program =
+      FragmentProgram.fromAsset('assets/shaders/scroll_edge.frag');
+  FragmentShader? _shader;
+  @override
+  void initState() {
+    super.initState();
+    if (ImageFilter.isShaderFilterSupported) _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final program = await _program;
+      if (mounted) setState(() => _shader = program.fragmentShader());
+    } catch (e) {
+      debugPrint('Using the tint-only scroll edge: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    _shader?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shader = _shader;
+    if (shader == null || MediaQuery.highContrastOf(context))
+      return widget.child;
+    shader.setFloat(2, widget.top ? 0 : 1);
+    shader.setFloat(3, 7 * MediaQuery.devicePixelRatioOf(context));
+    return BackdropFilter(
+        filter: ImageFilter.shader(shader), child: widget.child);
   }
 }

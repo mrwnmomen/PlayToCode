@@ -11,6 +11,8 @@ class QuestionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (icon, label) = switch (type) {
+      'typed' => (Icons.keyboard_rounded, 'Type the answer'),
+      'blocks' => (Icons.extension_rounded, 'Build with blocks'),
       'blank' => (Icons.code_rounded, 'Fill the blank'),
       'order' => (Icons.swap_vert_rounded, 'Order the code'),
       'output' => (Icons.terminal_rounded, 'Predict the output'),

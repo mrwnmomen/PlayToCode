@@ -1,3 +1,4 @@
+import 'package:playtocode/widgets/streak_flame.dart';
 import 'current_lesson_jump.dart';
 import 'dart:math' as math;
 
@@ -82,11 +83,14 @@ class _CampaignBay extends StatelessWidget {
     final count = lessons.length;
     final mascot = IslandTrail.mascotPosition(count);
     final height = math.max(positions[count - 1].dy + 86, mascot.dy + 110);
-    final active = lessons.where((lesson) => lesson.id == currentId);
+
     final done = lessons
         .where((lesson) => state.completedLessonIds.contains(lesson.id))
         .length;
-    final title = active.isEmpty ? lessons.first.title : active.first.title;
+    final title = state.curriculum!.units
+        .sublist(firstUnit - 1, lastUnit)
+        .map((u) => u.title)
+        .join(' · ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -401,7 +405,10 @@ Widget statPill(String name, String label, Color color) => Tooltip(
             border: Border.all(color: _ink, width: 1.6),
             boxShadow: const [BoxShadow(color: _ink, offset: Offset(0, 2))]),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          SvgPicture.asset('assets/art/$name.svg', width: 32, height: 32),
+          if (name == 'Streak')
+            StreakFlame(int.tryParse(label) ?? 0, size: 36)
+          else
+            SvgPicture.asset('assets/art/$name.svg', width: 32, height: 32),
           const SizedBox(width: 3),
           Flexible(
               child: FittedBox(
@@ -410,19 +417,21 @@ Widget statPill(String name, String label, Color color) => Tooltip(
                       style: const TextStyle(
                           fontFamily: 'Lilita', fontSize: 21, color: _ink))))
         ])));
-Future<Lesson?> showSyllabus(BuildContext context, AppState state) {
+Future<Lesson?> showSyllabus(BuildContext context, AppState state,
+    {Map<String, int> questionCounts = const {}}) {
   return showModalBottomSheet<Lesson>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: const Color(0xfffff8ec),
     showDragHandle: true,
-    builder: (_) => _Syllabus(state: state),
+    builder: (_) => _Syllabus(state: state, questionCounts: questionCounts),
   );
 }
 
 class _Syllabus extends StatefulWidget {
-  const _Syllabus({required this.state});
+  const _Syllabus({required this.state, required this.questionCounts});
+  final Map<String, int> questionCounts;
   final AppState state;
   @override
   State<_Syllabus> createState() => _SyllabusState();
@@ -441,13 +450,20 @@ class _SyllabusState extends State<_Syllabus> {
   Widget build(BuildContext context) {
     final state = widget.state;
     final course = state.curriculum!;
-    final next = state.nextLesson;
+    final levels = {for (final (i, l) in state.lessons.indexed) l.id: i + 1};
+    final next = state.lessons
+            .where((l) => l.id == state.session?.lessonId)
+            .firstOrNull ??
+        state.nextLesson;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final matches = <int, List<Lesson>>{};
     for (final (index, unit) in course.units.indexed) {
       final lessons = unit.lessons
           .where((lesson) => [
                 unit.title,
+                'Unit ${index + 1}',
+                'Level ${levels[lesson.id]}',
+                'Bay ${(levels[lesson.id]! - 1) ~/ 6 + 1}',
                 lesson.title,
                 lesson.description,
                 ...lesson.concepts
@@ -458,6 +474,18 @@ class _SyllabusState extends State<_Syllabus> {
     Widget tile(Lesson lesson) {
       final unlocked = state.isUnlocked(lesson);
       final done = state.completedLessonIds.contains(lesson.id);
+      final total = widget.questionCounts[lesson.id] ?? lesson.questions.length;
+      final progress = state.session?.lessonId == lesson.id
+          ? 'Resume'
+          : done
+              ? 'Complete · Play again'
+              : unlocked
+                  ? 'Ready to start'
+                  : 'Locked';
+      final detail = [
+        if (total > 0) '$total ${total == 1 ? "question" : "questions"}',
+        progress
+      ].join(' · ');
       return ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         enabled: unlocked,
@@ -473,14 +501,10 @@ class _SyllabusState extends State<_Syllabus> {
                     ? const Color(0xff6745b5)
                     : null,
             size: 30),
-        title: Text(lesson.title),
-        subtitle: Text(done
-            ? 'Complete · Play again'
-            : unlocked
-                ? lesson.questions.isEmpty
-                    ? 'Ready to start'
-                    : '${lesson.questions.length} questions'
-                : 'Finish the preceding lesson to unlock'),
+        title: Text('Level ${levels[lesson.id]} · ${lesson.title}',
+            style: const TextStyle(fontWeight: FontWeight.w800)),
+        isThreeLine: true,
+        subtitle: Text('${lesson.description}\n$detail'),
         onTap: unlocked ? () => Navigator.pop(context, lesson) : null,
       );
     }
@@ -539,7 +563,11 @@ class _SyllabusState extends State<_Syllabus> {
                     final done = unit.lessons
                         .where((l) => state.completedLessonIds.contains(l.id))
                         .length;
-                    final title = Text('${entry.key + 1}. ${unit.title}',
+                    final bay = (levels[unit.lessons.first.id]! - 1) ~/ 6 + 1;
+                    final title = Text(
+                        course.units.length == 1
+                            ? '1. ${unit.title}'
+                            : 'Bay $bay · Unit ${entry.key + 1}\n${unit.title}',
                         style: const TextStyle(
                             fontFamily: 'Lilita', fontSize: 20));
                     if (query.isNotEmpty)
@@ -553,6 +581,7 @@ class _SyllabusState extends State<_Syllabus> {
                           ]);
                     return ExpansionTile(
                       key: PageStorageKey('unit-${unit.id}'),
+                      initiallyExpanded: unit.lessons.contains(next),
                       tilePadding: const EdgeInsets.symmetric(
                           vertical: 8, horizontal: 4),
                       title: title,

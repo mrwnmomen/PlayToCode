@@ -1,3 +1,4 @@
+import 'package:playtocode/widgets/verify_email.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -224,20 +225,7 @@ class _CloudPanelState extends State<CloudPanel> {
                           tooltip: s.conflict ? 'Choose save' : 'Sync now',
                           onPressed: () => run(s.conflict ? resolve : s.flush),
                           icon: const Icon(Icons.sync_rounded))),
-              if (!cloud.emailVerified)
-                ListTile(
-                    leading: const Icon(Icons.mark_email_read_outlined),
-                    title: const Text('Verify email'),
-                    onTap: busy
-                        ? null
-                        : () => run(() async {
-                              await cloud.requestEmailVerification();
-                              if (mounted)
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content: Text(
-                                            'Check your inbox for a verification link.')));
-                            })),
+              VerifyEmail(cloud),
               ListTile(
                   leading: const Icon(Icons.science_rounded),
                   title: const Text('Open Lab'),

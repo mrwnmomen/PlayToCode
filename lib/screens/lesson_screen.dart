@@ -1,3 +1,4 @@
+import '../widgets/block_program.dart';
 import '../widgets/order_editor.dart';
 import 'lesson_intro_screen.dart';
 import '../widgets/code_example.dart';
@@ -116,7 +117,7 @@ class _LessonScreenState extends State<LessonScreen> {
       );
 
   Widget _question(Question question, LessonSession session) {
-    final blank = question.type == 'blank';
+    final blank = question.type == 'blank' || question.isTyped;
     final lessonIndex =
         widget.state.lessons.indexWhere((l) => l.id == session.lessonId);
     final level = session.checkpointId != null
@@ -149,15 +150,49 @@ class _LessonScreenState extends State<LessonScreen> {
           QuestionHeading(
               prompt: question.prompt, type: question.type, level: level),
           const SizedBox(height: 20),
-          if (question.code != null && question.code!.isNotEmpty) ...[
+          if (!question.isBlocks &&
+              question.code != null &&
+              question.code!.isNotEmpty) ...[
             CodeExample(question.code!,
                 blank: blank,
-                inserted: session.selectedIndex == null
-                    ? null
-                    : question.options[session.selectedIndex!]),
+                inserted: question.isTyped
+                    ? (session.typed.isEmpty ? null : session.typed)
+                    : session.selectedIndex == null
+                        ? null
+                        : question.options[session.selectedIndex!]),
             SizedBox(height: blank ? 18 : 16),
           ],
-          if (question.isOrder) ...[
+          if (question.isTyped)
+            TextFormField(
+                key: ValueKey((question.id, session.retrying)),
+                initialValue: session.typed,
+                readOnly: session.checked,
+                maxLength: 80,
+                enableSuggestions: false,
+                autocorrect: false,
+                smartQuotesType: SmartQuotesType.disabled,
+                smartDashesType: SmartDashesType.disabled,
+                textCapitalization: TextCapitalization.none,
+                style:
+                    const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 18),
+                decoration: InputDecoration(
+                    labelText: 'Your code',
+                    hintText: 'Type the missing part',
+                    counterText: '',
+                    filled: true,
+                    fillColor: Colors.white,
+                    prefixIcon: const Icon(Icons.code_rounded),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(18))),
+                onChanged: widget.state.typeAnswer)
+          else if (question.isBlocks)
+            BlockProgram(
+                key: ValueKey((question.id, session.retrying)),
+                question: question,
+                slots: session.order,
+                locked: session.checked,
+                change: widget.state.setBlocks)
+          else if (question.isOrder) ...[
             OrderEditor(
                 key: ValueKey((question.id, session.retrying)),
                 lines: question.options,
@@ -258,10 +293,10 @@ class _LessonScreenState extends State<LessonScreen> {
       else
         _footer(
             blank ? 'Check my line' : 'Check answer',
-            session.selectedIndex != null ||
-                    (question.isOrder && session.order.isNotEmpty)
+            AppState.ready(question, session)
                 ? () {
                     final state = widget.state;
+                    FocusScope.of(context).unfocus();
                     if (state.checkAnswer()) {
                       LessonEffects.play(
                           state.isCorrect ? Cue.correct : Cue.retry,
@@ -449,9 +484,7 @@ class _LessonScreenState extends State<LessonScreen> {
 
   Widget _feedback(Question question, LessonSession session) {
     final correct = session.isCorrect;
-    final answer = question.isOrder
-        ? question.correctOrder.map((i) => question.options[i]).join('\n')
-        : question.options[question.answer!];
+    final answer = question.solution;
     return AnswerFeedback(
         correct: correct,
         combo:

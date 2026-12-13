@@ -115,7 +115,12 @@ class Lab {
     final q = state.currentQuestion!;
     if (state.session!.checked)
       throw StateError('Advance before grading again');
-    if (q.isOrder) {
+    if (q.isTyped) {
+      state.typeAnswer(correct ? q.solution : 'wrong-answer');
+    } else if (q.isBlocks) {
+      state.setBlocks(
+          correct ? q.correctOrder : q.correctOrder.reversed.toList());
+    } else if (q.isOrder) {
       final order = List<int>.of(q.correctOrder);
       if (!correct) {
         final first = order.removeAt(0);
@@ -163,10 +168,13 @@ class Lab {
         issues.add('${q.id} · check blank marker');
       if (q.type == 'output' && q.code == null)
         issues.add('${q.id} · missing code');
-      if (q.isOrder) {
+      if (q.isTyped) {
+        if (!q.grade(null, [], typed: q.solution) || q.grade(null, []))
+          issues.add('${q.id} · typed key');
+      } else if (q.isOrder || q.isBlocks) {
         if (!q.grade(null, q.correctOrder))
           issues.add('${q.id} · rejected key');
-        for (int i = 1; i < q.options.length; i++) {
+        for (int i = 1; i < q.correctOrder.length; i++) {
           final order = List<int>.of(q.correctOrder);
           order.insert(i - 1, order.removeAt(i));
           if (q.grade(null, order)) issues.add('${q.id} · accepted swap');

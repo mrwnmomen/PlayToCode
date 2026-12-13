@@ -1,3 +1,4 @@
+import 'package:playtocode/widgets/streak_flame.dart';
 import 'widgets/current_lesson_jump.dart';
 import 'widgets/practice_topics.dart';
 import 'widgets/medals.dart';
@@ -670,9 +671,7 @@ class _FoundryState extends State<Foundry> {
                                                       .title)
                                               : s.nextLesson == null
                                                   ? 'Practice again'
-                                                  : s.completedLessonIds.isEmpty
-                                                      ? 'Forge your first\nprogram'
-                                                      : s.nextLesson!.title,
+                                                  : s.nextLesson!.title,
                                           style: const TextStyle(
                                               fontFamily: 'Lilita',
                                               fontSize: 24,
@@ -945,8 +944,7 @@ class _FoundryState extends State<Foundry> {
           Panel(
               color: const Color(0xffffe8cb),
               child: Row(children: [
-                SvgPicture.asset('assets/art/Streak.svg',
-                    width: 46, height: 46),
+                StreakFlame(s.streak, size: 46),
                 const SizedBox(width: 14),
                 Expanded(
                     child: Text(
@@ -977,6 +975,8 @@ class _FoundryState extends State<Foundry> {
                       if (art == 'book')
                         const Icon(Icons.auto_stories_rounded,
                             color: menuAccent, size: 38)
+                      else if (art == 'Streak')
+                        StreakFlame(s.streak, size: 38)
                       else
                         SvgPicture.asset('assets/art/$art.svg',
                             width: 38, height: 38),
@@ -1085,12 +1085,16 @@ class _FoundryState extends State<Foundry> {
                   ListTile(
                       leading: const Icon(Icons.info_outline,
                           size: 28, color: menuAccent),
-                      title: Text(widget.cloudPanel != null ? "Private Classic progress" : s.temporary
-                          ? 'Temporary preview'
-                          : 'Your progress stays with you'),
-                      subtitle: Text(widget.cloudPanel != null ? "Classic progress and settings sync to your account. Weekly previews and Lab changes stay separate. Restoring or resetting replaces your Classic progress." : s.temporary
-                          ? 'Lab practice lasts for this session. Back up Classic progress before closing the app.'
-                          : 'Saved on this device. Closing the app keeps completed lessons and your current practice session. Clearing browser/app data removes this progress.')),
+                      title: Text(widget.cloudPanel != null
+                          ? "Private Classic progress"
+                          : s.temporary
+                              ? 'Temporary preview'
+                              : 'Your progress stays with you'),
+                      subtitle: Text(widget.cloudPanel != null
+                          ? "Classic progress and settings sync to your account. Weekly previews and Lab changes stay separate. Restoring or resetting replaces your Classic progress."
+                          : s.temporary
+                              ? 'Lab practice lasts for this session. Back up Classic progress before closing the app.'
+                              : 'Saved on this device. Closing the app keeps completed lessons and your current practice session. Clearing browser/app data removes this progress.')),
                   const Divider(),
                   ListTile(
                       leading: const Icon(Icons.save_alt,

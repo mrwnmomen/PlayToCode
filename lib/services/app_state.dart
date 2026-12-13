@@ -275,7 +275,15 @@ class AppState extends ChangeNotifier {
     if (s.lessonId != null) {
       final lesson = lessons.where((l) => l.id == s.lessonId).firstOrNull;
       if (lesson == null) throw const FormatException('Unknown lesson');
-      final all = lesson.questions.map((q) => q.id).toList();
+      // Finish a pending five-question session from the previous campaign
+      // with its original question IDs. A replay includes new exercises.
+      final legacy = (s.originalAnswers?.length ?? ids.length) == 5 &&
+          lesson.questions.length > 5 &&
+          lesson.questions.skip(5).every((q) => q.isTyped || q.isBlocks);
+      final all = lesson.questions
+          .take(legacy ? 5 : lesson.questions.length)
+          .map((q) => q.id)
+          .toList();
       final original = s.originalAnswers;
       if (original != null &&
           (original.length != all.length || !all.every(original.containsKey)))
@@ -303,9 +311,11 @@ class AppState extends ChangeNotifier {
             s.order.any((v) => v < 0 || v >= q.options.length))) {
       throw const FormatException('Invalid order');
     }
+    if (s.typed.length > 80 || (q.isBlocks && !q.validBlocks(s.order)))
+      throw const FormatException('Invalid draft');
     if (s.checked &&
-        ((!q.isOrder && s.selectedIndex == null) ||
-            q.grade(s.selectedIndex, s.order) != s.isCorrect)) {
+        ((!ready(q, s)) ||
+            q.grade(s.selectedIndex, s.order, typed: s.typed) != s.isCorrect)) {
       throw const FormatException('Invalid grading');
     }
   }
@@ -479,7 +489,41 @@ class AppState extends ChangeNotifier {
     final s = session!;
     s.selectedIndex = null;
     s.checked = false;
-    s.order = List.generate(currentQuestion!.options.length, (i) => i);
+    s.typed = '';
+    final q = currentQuestion!;
+    s.order = q.isBlocks
+        ? List.filled(q.correctOrder.length, -1)
+        : List.generate(q.options.length, (i) => i);
+  }
+
+  static bool ready(Question q, LessonSession s) => q.isTyped
+      ? s.typed.trim().isNotEmpty
+      : q.isBlocks
+          ? q.validBlocks(s.order) && !s.order.contains(-1)
+          : q.isOrder
+              ? s.order.isNotEmpty
+              : s.selectedIndex != null;
+
+  void typeAnswer(String value) {
+    final s = session;
+    if (s == null ||
+        s.checked ||
+        currentQuestion?.isTyped != true ||
+        value.length > 80) return;
+    s.typed = value;
+    _changed();
+  }
+
+  void setBlocks(List<int> slots) {
+    final s = session;
+    final q = currentQuestion;
+    if (s == null ||
+        s.checked ||
+        q == null ||
+        !q.isBlocks ||
+        !q.validBlocks(slots)) return;
+    s.order = List.of(slots);
+    _changed();
   }
 
   void selectChoice(int index) {
@@ -489,6 +533,8 @@ class AppState extends ChangeNotifier {
         q == null ||
         s.checked ||
         q.isOrder ||
+        q.isBlocks ||
+        q.isTyped ||
         index < 0 ||
         index >= q.options.length) {
       return;
@@ -513,13 +559,10 @@ class AppState extends ChangeNotifier {
   bool checkAnswer() {
     final s = session;
     final q = currentQuestion;
-    if (s == null ||
-        q == null ||
-        s.checked ||
-        (!q.isOrder && s.selectedIndex == null)) {
+    if (s == null || q == null || s.checked || !ready(q, s)) {
       return false;
     }
-    final correct = q.grade(s.selectedIndex, s.order);
+    final correct = q.grade(s.selectedIndex, s.order, typed: s.typed);
     s.answers[q.id] = correct;
     s.checked = true;
     firstAttempts.putIfAbsent(q.id, () => correct);

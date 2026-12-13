@@ -119,14 +119,41 @@ class Question {
     required this.explanation,
   });
   bool get isOrder => type == 'order';
-  bool grade(int? selection, List<int> order) => isOrder
-      ? order.length == correctOrder.length &&
-          List.generate(
-            order.length,
-            (i) => order[i] == correctOrder[i],
-          ).every((v) => v)
-      : selection == answer;
+  bool get isTyped => type == 'typed';
+  bool get isBlocks => type == 'blocks';
+  String get solution {
+    if (isBlocks) {
+      var i = 0;
+      return code!.replaceAllMapped('___', (_) => options[correctOrder[i++]]);
+    }
+    return isOrder
+        ? correctOrder.map((n) => options[n]).join('\n')
+        : options[answer!];
+  }
+
+  bool validBlocks(List<int> slots) {
+    final placed = slots.where((v) => v != -1);
+    return slots.length == correctOrder.length &&
+        placed.toSet().length == placed.length &&
+        placed.every((v) => v >= 0 && v < options.length);
+  }
+
+  bool grade(int? selection, List<int> order, {String typed = ''}) => isTyped
+      ? typed.trim() == options[answer!]
+      : (isOrder || isBlocks)
+          ? order.length == correctOrder.length &&
+              List.generate(
+                order.length,
+                (i) => order[i] == correctOrder[i],
+              ).every((v) => v)
+          : selection == answer;
   String feedbackFor(int? selection, List<int> order) {
+    if (isBlocks && order.length == correctOrder.length) {
+      for (var i = 0; i < order.length; i++) {
+        if (order[i] != correctOrder[i])
+          return 'Look again at block ${i + 1}. $explanation';
+      }
+    }
     if (isOrder && order.length == correctOrder.length) {
       for (var i = 0; i < order.length; i++) {
         if (order[i] != correctOrder[i]) {
@@ -144,23 +171,34 @@ class Question {
 
   factory Question.fromJson(Map<String, dynamic> j) {
     final type = _text(j, 'type');
-    if (!['choice', 'output', 'blank', 'order'].contains(type)) {
+    if (!['choice', 'output', 'blank', 'order', 'typed', 'blocks']
+        .contains(type)) {
       throw FormatException('Unknown question type: $type');
     }
     final options = _strings(j, 'options');
-    if (options.length < 2) {
+    if (type == 'typed' &&
+        (options.length != 1 ||
+            j['code'] is! String ||
+            '___'.allMatches(j['code']).length != 1))
+      throw const FormatException('Typed questions need one blank and one key');
+    if (type != 'typed' && options.length < 2) {
       throw const FormatException('A question needs at least two options');
     }
     int? answer;
     var order = <int>[];
-    if (type == 'order') {
+    if (type == 'order' || type == 'blocks') {
       final raw = j['correctOrder'];
       if (raw is! List || raw.any((v) => v is! int)) {
         throw const FormatException('Invalid correctOrder');
       }
       order = raw.cast<int>();
-      if (order.length != options.length ||
-          order.toSet().length != options.length ||
+      if ((type == 'order' && order.length != options.length) ||
+          (type == 'blocks' &&
+              (order.length < 2 ||
+                  j['code'] is! String ||
+                  '___'.allMatches(j['code']).length != order.length ||
+                  options.toSet().length != options.length)) ||
+          order.toSet().length != order.length ||
           order.any((v) => v < 0 || v >= options.length)) {
         throw const FormatException(
           'correctOrder must be a permutation of options',

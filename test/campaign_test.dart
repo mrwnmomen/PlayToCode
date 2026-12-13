@@ -16,7 +16,11 @@ Future<AppState> loadCampaign() async {
 
 void answerCorrectly(AppState state) {
   final question = state.currentQuestion!;
-  if (question.isOrder) {
+  if (question.isTyped) {
+    state.typeAnswer(question.solution);
+  } else if (question.isBlocks) {
+    state.setBlocks(question.correctOrder);
+  } else if (question.isOrder) {
     state.setOrder(question.correctOrder);
   } else {
     state.selectChoice(question.answer!);
@@ -63,7 +67,11 @@ void main() {
       expect(state.startCheckpoint(unit.id), isTrue);
       while (state.session != null) {
         final q = state.currentQuestion!;
-        if (q.isOrder) {
+        if (q.isTyped) {
+          state.typeAnswer('wrong');
+        } else if (q.isBlocks) {
+          state.setBlocks(q.correctOrder.reversed.toList());
+        } else if (q.isOrder) {
           state.setOrder(q.correctOrder.reversed.toList());
         } else {
           state.selectChoice((q.answer! + 1) % q.options.length);
@@ -84,8 +92,10 @@ void main() {
 
   test('all multiple choice exercises explain each of four distinct choices',
       () {
-    for (final q
-        in readCampaign().questionById.values.where((q) => !q.isOrder)) {
+    for (final q in readCampaign()
+        .questionById
+        .values
+        .where((q) => !q.isOrder && !q.isTyped && !q.isBlocks)) {
       expect(q.options.toSet().length, 4, reason: q.id);
       expect(q.optionFeedback.toSet().length, 4, reason: q.id);
       expect(q.feedbackFor(q.answer, []), q.explanation, reason: q.id);
@@ -149,24 +159,27 @@ void main() {
     expect(s.startReview(), isTrue);
   });
 
-  test('real campaign contains 17 units, 51 lessons and 255 unique exercises',
+  test('real campaign contains 17 units, 51 lessons and 278 unique exercises',
       () {
     final campaign = readCampaign();
     expect(campaign.units.length, 17);
     expect(campaign.lessons.length, 51);
-    expect(campaign.questionById.length, 255);
+    expect(campaign.questionById.length, 278);
     expect(campaign.units.every((unit) => unit.lessons.length == 3), isTrue);
-    expect(campaign.lessons.every((lesson) => lesson.questions.length == 5),
+    expect(campaign.lessons.every((lesson) => lesson.questions.length >= 5),
         isTrue);
     expect(campaign.questionById.values.map((q) => q.type).toSet(),
-        {'choice', 'output', 'blank', 'order'});
+        {'choice', 'output', 'blank', 'order', 'typed', 'blocks'});
   });
 
   test(
       'every actual exercise accepts its key and rejects every wrong choice or swapped order',
       () {
     for (final question in readCampaign().questionById.values) {
-      if (question.isOrder) {
+      if (question.isTyped) {
+        expect(question.grade(null, [], typed: question.solution), isTrue);
+        expect(question.grade(null, [], typed: 'wrong'), isFalse);
+      } else if (question.isOrder || question.isBlocks) {
         expect(question.grade(null, question.correctOrder), isTrue,
             reason: question.id);
         for (var i = 0; i < question.correctOrder.length - 1; i++) {
@@ -208,8 +221,8 @@ void main() {
         if (q < lesson.questions.length - 1) {
           expect(result, isNull);
         } else {
-          expect(result!.correct, 5);
-          expect(result.total, 5);
+          expect(result!.correct, lesson.questions.length);
+          expect(result.total, lesson.questions.length);
           expect(result.accuracy, 1);
           expect(result.xpEarned, 40);
           expect(result.review, isFalse);
@@ -225,9 +238,9 @@ void main() {
     expect(state.xp, 2040);
     expect(state.completedLessonIds.length, 51);
     expect(state.progress, 1);
-    expect(state.firstAttempts.length, 255);
+    expect(state.firstAttempts.length, 278);
     expect(state.accuracy, 1);
-    expect(state.todayCount, 255);
+    expect(state.todayCount, 278);
     expect(state.mistakes, isEmpty);
     expect(state.name, 'Ada');
     expect(state.dailyGoal, 15);

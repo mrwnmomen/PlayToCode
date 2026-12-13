@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -20,10 +21,54 @@ class CloudService extends ChangeNotifier {
   bool get emailVerified => auth.currentUser?.emailVerified ?? false;
   Future<void> resetPassword([String? email]) =>
       auth.sendPasswordResetEmail(email: (email ?? accountEmail).trim());
-  Future<void> requestEmailVerification() async {
+  String? verificationNotice;
+  int _retryAt = 0;
+  int get verificationWait =>
+      ((_retryAt - DateTime.now().millisecondsSinceEpoch) / 1000)
+          .ceil()
+          .clamp(0, 300);
+  Future<void> _restoreCooldown() async {
+    verificationNotice = null;
+    _retryAt = 0;
+    if (accountId == null || emailVerified) return;
+    final prefs = await SharedPreferences.getInstance();
+    _retryAt = prefs.getInt('verify.$accountId') ?? 0;
+    if (verificationWait > 0)
+      verificationNotice =
+          'Check your inbox and spam folder before requesting another link.';
+  }
+
+  Future<void> refreshVerification() async {
     final user = auth.currentUser;
-    if (user == null) throw Exception('Please sign in.');
-    await user.sendEmailVerification();
+    if (user == null) throw Exception('Sign in to verify your email.');
+    await user.reload();
+    if (emailVerified) await auth.currentUser!.getIdToken(true);
+  }
+
+  Future<void> requestEmailVerification() async {
+    await refreshVerification();
+    if (emailVerified || verificationWait > 0) return;
+    final user = auth.currentUser!;
+    final prefs = await SharedPreferences.getInstance();
+    Future<void> wait(int seconds) async {
+      _retryAt = DateTime.now().millisecondsSinceEpoch + seconds * 1000;
+      await prefs.setInt('verify.${user.uid}', _retryAt);
+    }
+
+    try {
+      await user.sendEmailVerification();
+      verificationNotice =
+          'Link sent to ${user.email}. Open it, then return here to confirm.';
+      await wait(90);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'too-many-requests') {
+        await wait(300);
+        verificationNotice =
+            'Firebase paused email requests. Check for a previous link. You can still check your status below.';
+        throw Exception(verificationNotice);
+      }
+      rethrow;
+    }
   }
 
   String get apiBase => baseUrl.isNotEmpty
@@ -71,6 +116,7 @@ class CloudService extends ChangeNotifier {
       }
       if (emulator) await auth.useAuthEmulator(host, 9099);
       if (auth.currentUser != null) {
+        await _restoreCooldown();
         try {
           profile = await call('/me') as Map<String, dynamic>;
         } catch (_) {
@@ -106,6 +152,7 @@ class CloudService extends ChangeNotifier {
   Future<void> signIn(String email, String password) async {
     await auth.signInWithEmailAndPassword(
         email: email.trim(), password: password);
+    await _restoreCooldown();
     profile = await call('/account',
             method: 'POST',
             data: {'name': auth.currentUser!.displayName ?? 'Learner'})
@@ -120,11 +167,12 @@ class CloudService extends ChangeNotifier {
     profile =
         await call('/account', method: 'POST', data: {'name': name.trim()})
             as Map<String, dynamic>;
+    await _restoreCooldown();
     if (!emulator) {
       try {
-        await auth.currentUser!.sendEmailVerification();
-      } on FirebaseAuthException {
-        // The profile already exists. Email delivery can be retried in Profile.
+        await requestEmailVerification();
+      } catch (e) {
+        verificationNotice = explain(e);
       }
     }
     notifyListeners();
@@ -162,6 +210,11 @@ class CloudService extends ChangeNotifier {
           'Use a stronger password with at least 8 characters.',
         'network-request-failed' =>
           'Unable to connect. Check your internet connection.',
+        'requires-recent-login' ||
+        'user-token-expired' =>
+          'Sign out and sign back in to refresh your session.',
+        'quota-exceeded' =>
+          'The email quota is exhausted. Check for a previous link or contact support.',
         'too-many-requests' => 'Too many attempts. Please wait and try again.',
         _ => e.message ?? 'Authentication failed.'
       };

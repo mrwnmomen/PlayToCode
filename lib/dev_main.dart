@@ -1,3 +1,4 @@
+import 'package:playtocode/widgets/streak_flame.dart';
 import 'widgets/medals.dart';
 import 'widgets/streak_burst.dart';
 import 'services/lesson_effects.dart';
@@ -11,7 +12,7 @@ import 'main.dart' show Foundry, Welcome, playToCodeTheme, ink, yellow;
 import 'screens/lesson_screen.dart';
 import 'services/app_state.dart';
 
-const labVersion = '1.0.19+20';
+const labVersion = '1.0.20+21';
 
 Future<void> main() async {
   // Use AOT on a physical phone so Home Screen launches need no debugger.
@@ -289,6 +290,17 @@ class _DeskState extends State<Desk> {
           toggle('Sound', s.sound, s.setSound),
         ]),
         section('Streak & daily goal', [
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final n in StreakFlame.milestones)
+              Tooltip(
+                  message: 'Preview day $n',
+                  child: InkWell(
+                      onTap: () =>
+                          celebrateStreak(context, n - 1, n, sound: s.sound),
+                      child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [StreakFlame(n, size: 42), Text('$n d')])))
+          ]),
           Text(
               '${lab.now().toIso8601String().substring(0, 10)} · ${s.streak} days · ${s.todayCount}/${s.dailyGoal} today'),
           group([
@@ -300,7 +312,7 @@ class _DeskState extends State<Desk> {
                       run('Goal $n', () => s.updateProfile(s.name, n)))
           ]),
           group([
-            for (final n in [1, 3, 7, 30, 365])
+            for (final n in [1, 3, 7, 30, 50, 100, 365])
               edit('$n d', () => lab.activity(n, 1)),
             edit('Clear history', () => lab.activity(0, 0)),
             edit('One short', () => lab.activity(s.streak, s.dailyGoal - 1)),
@@ -323,9 +335,7 @@ class _DeskState extends State<Desk> {
         ]),
       ]);
 
-  String answer(Question q) => q.isOrder
-      ? q.correctOrder.map((n) => q.options[n]).join('\n')
-      : q.options[q.answer!];
+  String answer(Question q) => q.solution;
 
   Widget course() {
     final query = search.trim().toLowerCase();
@@ -411,7 +421,16 @@ class _DeskState extends State<Desk> {
               hintText: 'Title, concept, ID or code'),
           onChanged: (v) => setState(() => search = v)),
       group([
-        for (final t in ['All', 'choice', 'output', 'blank', 'order', 'Missed'])
+        for (final t in [
+          'All',
+          'choice',
+          'output',
+          'blank',
+          'order',
+          'typed',
+          'blocks',
+          'Missed'
+        ])
           ChoiceChip(
               label: Text(t),
               selected: t == kind,
@@ -620,7 +639,14 @@ class _DeskState extends State<Desk> {
       section('Check curriculum', [
         Text(
             '${s.curriculum!.units.length} units · ${s.lessons.length} lessons · ${questions.length} questions'),
-        for (final t in ['choice', 'blank', 'order', 'output'])
+        for (final t in [
+          'choice',
+          'blank',
+          'order',
+          'output',
+          'typed',
+          'blocks'
+        ])
           Text('$t · ${questions.where((q) => q.type == t).length}'),
         group([
           action('Check answer keys', () {
@@ -766,10 +792,12 @@ class _DeskState extends State<Desk> {
                             _ => tools()
                           },
                           section('What’s new · v$labVersion', const [
-                            Text('• Open Lab from sign-in or your Cloud profile.'),
-                            Text('• Email sign-in and password reset in Cloud.'),
-                            Text('• Classic lessons, XP, streaks and settings sync privately.'),
-                            Text('• Lab experiments stay separate from account saves.'),
+                            Text('• Softer map edges and a new jump button.'),
+                            Text(
+                                '• Match bays, units and lesson numbers in Browse.'),
+                            Text('• 17 typed blanks and 6 code block puzzles.'),
+                            Text(
+                                '• Six streak flames and email verification status.'),
                           ]),
                         ])))),
         bottomNavigationBar: Theme(

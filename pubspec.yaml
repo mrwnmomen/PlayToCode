@@ -1,7 +1,7 @@
 name: playtocode
 description: A C++ learning companion for non-CS students.
 publish_to: none
-version: 1.0.19+20
+version: 1.0.20+21
 environment:
   sdk: '>=3.5.0 <4.0.0'
 dependencies:
@@ -20,6 +20,8 @@ dev_dependencies:
   flutter_lints: ^5.0.0
 flutter:
   uses-material-design: true
+  shaders:
+    - assets/shaders/scroll_edge.frag
   assets:
     - assets/content/
     - assets/content/sources/exercism/LICENSE

@@ -41,7 +41,8 @@ void main() {
     ]) {
       expect(
           find.descendant(
-              of: find.byKey(const ValueKey('award-announcement')), matching: find.text(title)),
+              of: find.byKey(const ValueKey('award-announcement')),
+              matching: find.text(title)),
           findsWidgets);
       await t.pump(const Duration(milliseconds: 2100));
     }
@@ -80,7 +81,7 @@ void main() {
         expect(lab.state.lastResult!.accuracy, 1);
       }
     }
-    expect(seen, {'choice', 'output', 'order', 'blank'});
+    expect(seen, {'choice', 'output', 'order', 'blank', 'typed', 'blocks'});
     expect(lab.audit(), isEmpty);
   });
   test('time travel, review cap and invalid draft recovery', () {

@@ -1,7 +1,8 @@
+import 'package:playtocode/widgets/streak_flame.dart';
 import 'medals.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+
 import '../services/lesson_effects.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -153,8 +154,7 @@ class _StreakBadge extends StatelessWidget {
                             Transform.scale(
                                 scale:
                                     pop * (1 + .16 * math.sin(roll * math.pi)),
-                                child: SvgPicture.asset('assets/art/Streak.svg',
-                                    width: 54, height: 54)),
+                                child: StreakFlame(after, size: 59)),
                           ])),
                   Flexible(
                       child: FittedBox(
