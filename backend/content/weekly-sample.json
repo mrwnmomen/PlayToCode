@@ -1,0 +1,1424 @@
+{
+  "schemaVersion": 1,
+  "id": "pa6-oop-campaign",
+  "title": "Practice Assignment 6: C++ Object-Oriented Programming",
+  "source": {
+    "file": "GUC_2530_64_20655_2024-11-11T00_25_49.pdf",
+    "sha256": "7d312b231953cbae13e092826381607725834d76e3673a1871d93a5210fb54ea",
+    "course": "Programming III",
+    "term": "Winter 2024/2025"
+  },
+  "contentMetadata": {
+    "format": "curriculum-v1 with additive per-option feedback",
+    "questionCount": 32,
+    "levelCount": 8,
+    "answerIndexing": "zero-based",
+    "cppStandard": "C++17",
+    "reviewStatus": "AI-authored and AI-checked; instructor review recommended before publication"
+  },
+  "units": [
+    {
+      "id": "pa6-unit",
+      "title": "Constructors, inheritance and polymorphism",
+      "description": "One four-question level for each of the eight source exercises, in source order.",
+      "lessons": [
+        {
+          "id": "pa6-level-1",
+          "title": "6-1: Complex constructors",
+          "description": "Build a complex number with one or two inputs.",
+          "intro": "The real and imaginary parts belong to one object. A constructor gives each part its starting value. When the caller supplies just one number, let the two-input constructor do the work.",
+          "example": "#include <iostream>\nclass Complex {\n  int real, imag;\npublic:\n  Complex(int r, int i)\n      : real(r), imag(i) {}\n  Complex(int r) : Complex(r, 0) {}\n  void show() const {\n    std::cout << real << \",\" << imag;\n  }\n};\nint main() {\n  Complex a(5);\n  a.show();\n}",
+          "concepts": [
+            "encapsulation",
+            "constructor overloading",
+            "delegating constructors"
+          ],
+          "source": {
+            "exercise": "6-1",
+            "pages": [
+              1
+            ]
+          },
+          "questions": [
+            {
+              "id": "pa6-level-1-a",
+              "type": "choice",
+              "sectionLabel": "6-1a",
+              "title": "Store the components",
+              "learningObjective": "Identify private object state.",
+              "prompt": "Which declaration matches the requested Complex representation?",
+              "code": null,
+              "options": [
+                "private: int real, imag;",
+                "public: int real, imag;",
+                "private: int real;",
+                "private: string real, imag;"
+              ],
+              "answer": 0,
+              "hint": "Identify private object state.",
+              "explanation": "Correct: both integer components are private.",
+              "optionFeedback": [
+                "Correct: both integer components are private.",
+                "Public members do not meet the private-state requirement.",
+                "A complex number also needs its imaginary component.",
+                "The assignment requests integers, not strings."
+              ],
+              "source": {
+                "exercise": "6-1",
+                "pages": [
+                  1
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-1-b",
+              "type": "choice",
+              "sectionLabel": "6-1b",
+              "title": "Initialize both values",
+              "learningObjective": "Implement the two-input constructor.",
+              "prompt": "Inside Complex, which constructor sets each component to its matching argument?",
+              "code": null,
+              "options": [
+                "Complex(int r, int i) { real = i; imag = r; }",
+                "void Complex(int r, int i) { real = r; imag = i; }",
+                "Complex(int r, int i) : real(r), imag(i) {}",
+                "Complex(int r, int i) { real = r; imag = 0; }"
+              ],
+              "answer": 2,
+              "hint": "Implement the two-input constructor.",
+              "explanation": "Correct: the member initializer list initializes both components.",
+              "optionFeedback": [
+                "This swaps the real and imaginary arguments.",
+                "A constructor has no return type; this is not a valid constructor declaration.",
+                "Correct: the member initializer list initializes both components.",
+                "This ignores i and only works when the requested imaginary component is zero."
+              ],
+              "source": {
+                "exercise": "6-1",
+                "pages": [
+                  1
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-1-c",
+              "type": "choice",
+              "sectionLabel": "6-1c",
+              "title": "Delegate the one-input case",
+              "learningObjective": "Reuse a constructor with delegation.",
+              "prompt": "Which one-input constructor delegates to Complex(int,int), using zero for the imaginary component?",
+              "code": null,
+              "options": [
+                "Complex(int r) { Complex(r, 0); }",
+                "Complex(int r) : Complex(r, 0) {}",
+                "Complex(int r) : Complex(0, r) {}",
+                "Complex(int r) : Complex(r) {}"
+              ],
+              "answer": 1,
+              "hint": "Reuse a constructor with delegation.",
+              "explanation": "Correct: the initializer delegates to the two-input constructor with (r,0).",
+              "optionFeedback": [
+                "This constructs a separate temporary instead of delegating initialization of this object.",
+                "Correct: the initializer delegates to the two-input constructor with (r,0).",
+                "This sets the real component to zero and the imaginary component to r.",
+                "This attempts to delegate to itself, which is ill-formed."
+              ],
+              "source": {
+                "exercise": "6-1",
+                "pages": [
+                  1
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-1-d",
+              "type": "choice",
+              "sectionLabel": "6-1d",
+              "title": "Trace both constructors",
+              "learningObjective": "Connect delegation to object state and execution order.",
+              "prompt": "The two-input constructor prints \"#1\" and the delegating constructor body prints \"#2\". For the code below, which trace and final states are correct?",
+              "code": "Complex c1(4, 4);\nComplex c2(2);",
+              "options": [
+                "#2, #1, #1; c1=(4,4), c2=(2,0)",
+                "#1, #2; c1=(4,4), c2=(2,0)",
+                "#1, #1, #2; c1=(4,4), c2=(0,2)",
+                "#1, #1, #2; c1=(4,4), c2=(2,0)"
+              ],
+              "answer": 3,
+              "hint": "Connect delegation to object state and execution order.",
+              "explanation": "Correct: c1 runs #1; c2 runs #1 then #2 and has imaginary component zero.",
+              "optionFeedback": [
+                "The delegating body runs after its target constructor, not before it.",
+                "Constructing c2 also runs the two-input target, so #1 appears twice.",
+                "The trace is right, but Complex(2,0) gives real=2 and imag=0.",
+                "Correct: c1 runs #1; c2 runs #1 then #2 and has imaginary component zero."
+              ],
+              "source": {
+                "exercise": "6-1",
+                "pages": [
+                  1
+                ]
+              }
+            }
+          ],
+          "walkthrough": [
+            {
+              "line": 13,
+              "note": "One argument selects the constructor with a single parameter.",
+              "state": "r = 5"
+            },
+            {
+              "line": 7,
+              "note": "The constructor delegates. It supplies the missing imaginary part.",
+              "state": "Arguments (5, 0)"
+            },
+            {
+              "line": 6,
+              "note": "Each member gets its matching argument before the constructor body runs.",
+              "state": "real = 5, imag = 0"
+            },
+            {
+              "line": 14,
+              "note": "Ask the new object to print both private values.",
+              "state": "Output  5,0"
+            }
+          ]
+        },
+        {
+          "id": "pa6-level-2",
+          "title": "6-2: Reuse with inheritance",
+          "description": "Reuse two dimensions to calculate the area of a square.",
+          "intro": "Shape owns the dimensions. A square needs only one input because its length and width are equal. Follow how that value reaches the base constructor.",
+          "example": "#include <iostream>\nclass Shape {\npublic:\n  int length, width;\n  Shape(int l, int w)\n      : length(l), width(w) {}\n  void print_area() const {\n    std::cout << length * width;\n  }\n};\nclass Square : public Shape {\npublic:\n  Square(int s) : Shape(s, s) {}\n};\nint main() {\n  Square tile(4);\n  tile.print_area();\n}",
+          "concepts": [
+            "inheritance",
+            "base constructors",
+            "method hiding",
+            "surface area"
+          ],
+          "source": {
+            "exercise": "6-2",
+            "pages": [
+              1,
+              2,
+              3
+            ]
+          },
+          "questions": [
+            {
+              "id": "pa6-level-2-a",
+              "type": "choice",
+              "sectionLabel": "6-2a",
+              "title": "Extract shared data",
+              "learningObjective": "Recognize duplication suitable for the given refactoring.",
+              "prompt": "In the sheet’s refactoring, what shared state belongs in Shape?",
+              "code": null,
+              "options": [
+                "length and width",
+                "Only height",
+                "employeeId and department",
+                "A separate length for every derived class"
+              ],
+              "answer": 0,
+              "hint": "Recognize duplication suitable for the given refactoring.",
+              "explanation": "Correct: Shape supplies the two dimensions reused by the derived classes.",
+              "optionFeedback": [
+                "Correct: Shape supplies the two dimensions reused by the derived classes.",
+                "Height is specific to Cuboid here.",
+                "These belong to a different exercise.",
+                "Repeating the same members defeats this refactoring."
+              ],
+              "source": {
+                "exercise": "6-2",
+                "pages": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-2-b",
+              "type": "choice",
+              "sectionLabel": "6-2b",
+              "title": "Construct a square",
+              "learningObjective": "Initialize a base class with equal dimensions.",
+              "prompt": "Given Shape(int l,int w), which Square constructor makes inherited print_area() compute l*l?",
+              "code": null,
+              "options": [
+                "Square(int l) : Shape(l, 0) {}",
+                "Square(int l) : Shape(l, 1) {}",
+                "Square(int l) : Shape(l, l) {}",
+                "Square(int l) : Shape() {}"
+              ],
+              "answer": 2,
+              "hint": "Initialize a base class with equal dimensions.",
+              "explanation": "Correct: both base dimensions equal the side length.",
+              "optionFeedback": [
+                "A zero width makes the area zero.",
+                "This computes l, not l*l in general.",
+                "Correct: both base dimensions equal the side length.",
+                "No default Shape constructor is supplied in this context."
+              ],
+              "source": {
+                "exercise": "6-2",
+                "pages": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-2-c",
+              "type": "choice",
+              "sectionLabel": "6-2c",
+              "title": "Construct a rectangle",
+              "learningObjective": "Pass distinct dimensions to the base.",
+              "prompt": "Given Shape(int l,int w), which Rectangle constructor preserves both dimensions?",
+              "code": null,
+              "options": [
+                "Rectangle(int l,int w) : Shape(w,w) {}",
+                "Rectangle(int l,int w) : Shape(l,w) {}",
+                "Rectangle(int l,int w) : Shape(l,l) {}",
+                "Rectangle(int l,int w) : Shape(0,0) {}"
+              ],
+              "answer": 1,
+              "hint": "Pass distinct dimensions to the base.",
+              "explanation": "Correct: Shape receives the original length and width.",
+              "optionFeedback": [
+                "This loses l and produces w*w.",
+                "Correct: Shape receives the original length and width.",
+                "This loses w and makes every rectangle behave like a square.",
+                "This discards both inputs and gives zero area."
+              ],
+              "source": {
+                "exercise": "6-2",
+                "pages": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-2-d",
+              "type": "choice",
+              "sectionLabel": "6-2d",
+              "title": "Complete the cuboid",
+              "learningObjective": "Distinguish rectangle area from total cuboid surface area.",
+              "prompt": "Cuboid c(2,3,4) inherits length=2,width=3, stores height=4, and defines its own print_area(). Which expression and result meet the assignment?",
+              "code": null,
+              "options": [
+                "length*width = 6",
+                "length*width*height = 24",
+                "length+width+height = 9",
+                "2*(length*width + length*height + width*height) = 52"
+              ],
+              "answer": 3,
+              "hint": "Distinguish rectangle area from total cuboid surface area.",
+              "explanation": "Correct: the three face areas are 6,8,12; doubling their sum gives 52.",
+              "optionFeedback": [
+                "This is only the area of one rectangular face.",
+                "This is volume, not surface area.",
+                "Adding edge lengths does not calculate surface area.",
+                "Correct: the three face areas are 6,8,12; doubling their sum gives 52."
+              ],
+              "source": {
+                "exercise": "6-2",
+                "pages": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          ],
+          "walkthrough": [
+            {
+              "line": 16,
+              "note": "Construct a square with a side of four.",
+              "state": "s = 4"
+            },
+            {
+              "line": 13,
+              "note": "Pass the same side length to both base parameters.",
+              "state": "Shape(4, 4)"
+            },
+            {
+              "line": 6,
+              "note": "Initialize the two inherited fields.",
+              "state": "length = 4, width = 4"
+            },
+            {
+              "line": 17,
+              "note": "Square inherits this public method.",
+              "state": "4 × 4"
+            },
+            {
+              "line": 8,
+              "note": "Multiply the dimensions to find the area.",
+              "state": "Output  16"
+            }
+          ]
+        },
+        {
+          "id": "pa6-level-3",
+          "title": "6-3: Employee management",
+          "description": "Combine information from two base classes.",
+          "intro": "This smaller version of the manager exercise keeps a name and an employee number. Both parents have a show function. The scope operator tells C++ which one to use.",
+          "example": "#include <iostream>\n#include <string>\nstruct Person {\n  std::string name;\n  void show() const { std::cout << name; }\n};\nstruct Employee {\n  int id;\n  void show() const { std::cout << id; }\n};\nstruct Manager : Person, Employee {\n  Manager() : Person{\"Mia\"}, Employee{7} {}\n  void display() const {\n    Person::show();\n    std::cout << \" \";\n    Employee::show();\n  }\n};\nint main() {\n  Manager lead;\n  lead.display();\n}",
+          "concepts": [
+            "multiple inheritance",
+            "base initialization",
+            "qualified calls"
+          ],
+          "source": {
+            "exercise": "6-3",
+            "pages": [
+              3,
+              4,
+              5
+            ]
+          },
+          "questions": [
+            {
+              "id": "pa6-level-3-a",
+              "type": "choice",
+              "sectionLabel": "6-3a",
+              "title": "Choose the hierarchy",
+              "learningObjective": "Express the required multiple inheritance.",
+              "prompt": "Which declaration gives Manager both public base-class interfaces?",
+              "code": null,
+              "options": [
+                "class Manager : public Person, public Employee { /* ... */ };",
+                "class Manager : public Person { /* ... */ };",
+                "class Manager : public Employee { /* ... */ };",
+                "class Manager : Person, Employee { /* ... */ };"
+              ],
+              "answer": 0,
+              "hint": "Express the required multiple inheritance.",
+              "explanation": "Correct: both public base classes are listed.",
+              "optionFeedback": [
+                "Correct: both public base classes are listed.",
+                "Employee is missing.",
+                "Person is missing.",
+                "For class, omitted inheritance access is private; this does not provide public base interfaces."
+              ],
+              "source": {
+                "exercise": "6-3",
+                "pages": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-3-b",
+              "type": "choice",
+              "sectionLabel": "6-3b",
+              "title": "Initialize all subobjects",
+              "learningObjective": "Use both base constructors and initialize the derived member.",
+              "prompt": "The constructor parameters are name, age, employeeId, department, level. Which initializer list matches the sheet?",
+              "code": null,
+              "options": [
+                ": Person(employeeId, department), Employee(name, age), level(level)",
+                ": Person(name, age), Employee(employeeId, department), level(level)",
+                ": Person(name, age), Employee(employeeId, department), level(\"Junior\")",
+                ": Person(), Employee(), level(level)"
+              ],
+              "answer": 1,
+              "hint": "Use both base constructors and initialize the derived member.",
+              "explanation": "Correct: each base receives its own data and Manager receives the supplied level.",
+              "optionFeedback": [
+                "The arguments are assigned to the wrong base constructors and have incompatible types.",
+                "Correct: each base receives its own data and Manager receives the supplied level.",
+                "This ignores the level argument.",
+                "The provided base classes require arguments and have no default constructors."
+              ],
+              "source": {
+                "exercise": "6-3",
+                "pages": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-3-c",
+              "type": "choice",
+              "sectionLabel": "6-3c",
+              "title": "Combine the two displays",
+              "learningObjective": "Resolve duplicate base method names explicitly.",
+              "prompt": "Inside Manager::displayInfo(), which statements display both base sections and the manager level without recursion?",
+              "code": null,
+              "options": [
+                "displayInfo(); cout << level;",
+                "Person::displayInfo(); cout << level;",
+                "Person::displayInfo(); Employee::displayInfo(); cout << level;",
+                "Employee::displayInfo(); cout << level;"
+              ],
+              "answer": 2,
+              "hint": "Resolve duplicate base method names explicitly.",
+              "explanation": "Correct: qualification chooses each base function, then level completes the output.",
+              "optionFeedback": [
+                "An unqualified displayInfo() here calls Manager::displayInfo() recursively.",
+                "Employee ID and department are omitted.",
+                "Correct: qualification chooses each base function, then level completes the output.",
+                "Name and age from Person are omitted."
+              ],
+              "source": {
+                "exercise": "6-3",
+                "pages": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-3-d",
+              "type": "choice",
+              "sectionLabel": "6-3d",
+              "title": "Check the finished manager",
+              "learningObjective": "Trace all constructor inputs through the combined display.",
+              "prompt": "For Manager(\"John Doe\",40,12345,\"IT\",\"Senior\"), which ordered values are displayed by Person, Employee, then Manager?",
+              "code": null,
+              "options": [
+                "John Doe, 40, IT, 12345, Senior",
+                "John Doe, 40, 12345, IT, Junior",
+                "John Doe, 12345, 40, IT, Senior",
+                "John Doe, 40, 12345, IT, Senior"
+              ],
+              "answer": 3,
+              "hint": "Trace all constructor inputs through the combined display.",
+              "explanation": "Correct: the base displays contribute name/age and ID/department, followed by Senior.",
+              "optionFeedback": [
+                "Employee displays the integer ID before the department.",
+                "The supplied level is Senior, not Junior.",
+                "Age and employee ID have been exchanged.",
+                "Correct: the base displays contribute name/age and ID/department, followed by Senior."
+              ],
+              "source": {
+                "exercise": "6-3",
+                "pages": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ],
+          "walkthrough": [
+            {
+              "line": 20,
+              "note": "Create a manager containing both base objects.",
+              "state": "Constructing lead"
+            },
+            {
+              "line": 12,
+              "note": "The two base initializers store different pieces of data.",
+              "state": "name = Mia, id = 7"
+            },
+            {
+              "line": 14,
+              "note": "Select the function from Person to print the name.",
+              "state": "Output  Mia"
+            },
+            {
+              "line": 16,
+              "note": "After a space, call the Employee function to print the number.",
+              "state": "Output  Mia 7"
+            }
+          ]
+        },
+        {
+          "id": "pa6-level-4",
+          "title": "6-4: Online shopping",
+          "description": "Recalculate an order after the product price changes.",
+          "intro": "An order has a quantity and can read the current price through a public function. This smaller model leaves out the customer details so you can follow the total. Prices are in whole currency units.",
+          "example": "#include <iostream>\nclass Product {\n  int price = 12;\npublic:\n  int getPrice() const { return price; }\n  void setPrice(int p) { price = p; }\n};\nclass Order : public Product {\n  int quantity = 3;\npublic:\n  int total() const {\n    return quantity * getPrice();\n  }\n};\nint main() {\n  Order cart;\n  std::cout << cart.total() << \" \";\n  cart.setPrice(10);\n  std::cout << cart.total();\n}",
+          "concepts": [
+            "multiple inheritance",
+            "encapsulation",
+            "state updates",
+            "method qualification"
+          ],
+          "source": {
+            "exercise": "6-4",
+            "pages": [
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          "questions": [
+            {
+              "id": "pa6-level-4-a",
+              "type": "choice",
+              "sectionLabel": "6-4a",
+              "title": "Assemble the order",
+              "learningObjective": "Initialize Product, Customer, and order-specific state.",
+              "prompt": "Which Order initializer list routes the distinct product and customer names correctly? Parameters are productId, productName, price, customerId, customerName, address, orderId, quantity.",
+              "code": null,
+              "options": [
+                ": Product(customerId, customerName, price), Customer(productId, productName, address), orderId(orderId), quantity(quantity)",
+                ": Product(productId, productName, price), Customer(customerId, customerName, address), orderId(orderId), quantity(quantity)",
+                ": Product(productId, customerName, price), Customer(customerId, productName, address), orderId(orderId), quantity(quantity)",
+                ": Product(productId, productName, price), Customer(customerId, customerName, address), orderId(quantity), quantity(orderId)"
+              ],
+              "answer": 1,
+              "hint": "Initialize Product, Customer, and order-specific state.",
+              "explanation": "Correct: each base and derived member receives its corresponding input.",
+              "optionFeedback": [
+                "This exchanges the identities of the product and customer.",
+                "Correct: each base and derived member receives its corresponding input.",
+                "The product and customer names are swapped.",
+                "The order ID and quantity are swapped."
+              ],
+              "source": {
+                "exercise": "6-4",
+                "pages": [
+                  5,
+                  6,
+                  7,
+                  8
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-4-b",
+              "type": "choice",
+              "sectionLabel": "6-4b",
+              "title": "Calculate the cost",
+              "learningObjective": "Read private Product state through its public getter.",
+              "prompt": "Product::price is private; getPrice() is public. Order has private quantity. Which Order::getTotalCost() body works for all order values?",
+              "code": null,
+              "options": [
+                "return price * quantity;",
+                "return getPrice() + quantity;",
+                "return getPrice() * quantity;",
+                "return getPrice();"
+              ],
+              "answer": 2,
+              "hint": "Read private Product state through its public getter.",
+              "explanation": "Correct: the inherited public getter supplies price, multiplied by this order’s quantity.",
+              "optionFeedback": [
+                "Order cannot directly access the private price member of Product.",
+                "The required total is multiplication, not addition.",
+                "Correct: the inherited public getter supplies price, multiplied by this order’s quantity.",
+                "This omits quantity."
+              ],
+              "source": {
+                "exercise": "6-4",
+                "pages": [
+                  5,
+                  6,
+                  7,
+                  8
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-4-c",
+              "type": "choice",
+              "sectionLabel": "6-4c",
+              "title": "Recalculate after an update",
+              "learningObjective": "Use current price rather than a stale total.",
+              "prompt": "An order has quantity 2 and price 999.99. After order.setPrice(899.99), what are the initial and updated mathematical totals, shown to two decimal places?",
+              "code": null,
+              "options": [
+                "999.99 then 899.99",
+                "1999.98 then 1999.98",
+                "1799.98 then 1999.98",
+                "1999.98 then 1799.98"
+              ],
+              "answer": 3,
+              "hint": "Use current price rather than a stale total.",
+              "explanation": "Correct: 999.99*2=1999.98 and 899.99*2=1799.98. Default cout formatting need not show these exact decimal strings.",
+              "optionFeedback": [
+                "These are unit prices; each total must multiply by two.",
+                "The updated total must reflect the new price.",
+                "These totals reverse the before/after order.",
+                "Correct: 999.99*2=1999.98 and 899.99*2=1799.98. Default cout formatting need not show these exact decimal strings."
+              ],
+              "source": {
+                "exercise": "6-4",
+                "pages": [
+                  5,
+                  6,
+                  7,
+                  8
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-4-d",
+              "type": "choice",
+              "sectionLabel": "6-4d",
+              "title": "Show the updated order",
+              "learningObjective": "Combine inherited mutation and qualified displays.",
+              "prompt": "Inside Order::displayInfo(), which approach shows product data, the current customer address, orderId and quantity after order.changeAddress(\"456 Elm St\")?",
+              "code": null,
+              "options": [
+                "Call Product::displayInfo(), then Customer::displayInfo(), then print orderId and quantity.",
+                "Call Product::displayInfo() only.",
+                "Print the constructor’s original address literal \"123 Main St\" plus orderId and quantity.",
+                "Call unqualified displayInfo() from inside Order::displayInfo()."
+              ],
+              "answer": 0,
+              "hint": "Combine inherited mutation and qualified displays.",
+              "explanation": "Correct: Customer’s display reads its updated state; qualified calls also avoid the duplicate displayInfo name.",
+              "optionFeedback": [
+                "Correct: Customer’s display reads its updated state; qualified calls also avoid the duplicate displayInfo name.",
+                "Customer data and order-specific fields would be missing.",
+                "This hard-coded address ignores the actual updated Customer state.",
+                "This recursively calls the same Order function instead of combining the two bases."
+              ],
+              "source": {
+                "exercise": "6-4",
+                "pages": [
+                  5,
+                  6,
+                  7,
+                  8
+                ]
+              }
+            }
+          ],
+          "walkthrough": [
+            {
+              "line": 16,
+              "note": "Construct an order. The default member values set the price and quantity.",
+              "state": "price = 12, quantity = 3"
+            },
+            {
+              "line": 12,
+              "note": "Read the private price through the inherited getter.",
+              "state": "3 × 12 = 36"
+            },
+            {
+              "line": 17,
+              "note": "Print the first total followed by a space.",
+              "state": "Output  36"
+            },
+            {
+              "line": 18,
+              "note": "Update the product price. The quantity stays the same.",
+              "state": "price = 10, quantity = 3"
+            },
+            {
+              "line": 19,
+              "note": "Call total again using the updated price.",
+              "state": "Output  36 30"
+            }
+          ]
+        },
+        {
+          "id": "pa6-level-5",
+          "title": "6-5: People and polymorphism",
+          "description": "Call different implementations through one pointer type.",
+          "intro": "A virtual function lets each kind of person describe their own role. The array borrows addresses of objects that stay alive until main ends. No manual cleanup is needed.",
+          "example": "#include <iostream>\nstruct Person {\n  virtual void INFO() const = 0;\n  virtual ~Person() = default;\n};\nstruct Student : Person {\n  void INFO() const override {\n    std::cout << \"Student \";\n  }\n};\nstruct TA : Person {\n  void INFO() const override {\n    std::cout << \"TA\";\n  }\n};\nint main() {\n  Student sam;\n  TA jo;\n  Person* team[] = {&sam, &jo};\n  for (Person* p : team) {\n    p->INFO();\n  }\n}",
+          "concepts": [
+            "virtual methods",
+            "base pointers",
+            "dynamic dispatch"
+          ],
+          "source": {
+            "exercise": "6-5",
+            "pages": [
+              9
+            ]
+          },
+          "questions": [
+            {
+              "id": "pa6-level-5-a",
+              "type": "choice",
+              "sectionLabel": "6-5a",
+              "title": "Enable dynamic dispatch",
+              "learningObjective": "Make the base interface virtual.",
+              "prompt": "Which Person declaration allows arr[i]->INFO() to select the derived implementation?",
+              "code": null,
+              "options": [
+                "void INFO();",
+                "virtual void INFO();",
+                "static void INFO();",
+                "int INFO;"
+              ],
+              "answer": 1,
+              "hint": "Make the base interface virtual.",
+              "explanation": "Correct: virtual enables dispatch according to the actual object type.",
+              "optionFeedback": [
+                "A non-virtual base function is selected through the Person pointer rather than dispatching to the derived function.",
+                "Correct: virtual enables dispatch according to the actual object type.",
+                "A static member function does not provide virtual dispatch.",
+                "This declares data, not a callable method."
+              ],
+              "source": {
+                "exercise": "6-5",
+                "pages": [
+                  9
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-5-b",
+              "type": "choice",
+              "sectionLabel": "6-5b",
+              "title": "Store mixed derived objects",
+              "learningObjective": "Choose an array that preserves dynamic object types.",
+              "prompt": "Assume public inheritance and usable default constructors. Which array supports the required three dynamically allocated objects?",
+              "code": null,
+              "options": [
+                "Student* arr[3] = {new Student, new TA, new Doctor};",
+                "Person arr[3] = {Student(), TA(), Doctor()};",
+                "Person* arr[3] = {new Student, new TA, new Doctor};",
+                "Person* arr[3] = {new Person, new Person, new Person};"
+              ],
+              "answer": 2,
+              "hint": "Choose an array that preserves dynamic object types.",
+              "explanation": "Correct: each derived pointer converts to Person* without slicing the actual object.",
+              "optionFeedback": [
+                "TA* and Doctor* are not convertible to Student* in this hierarchy.",
+                "Storing objects by value slices away the derived parts.",
+                "Correct: each derived pointer converts to Person* without slicing the actual object.",
+                "These allocate Person objects, not the requested derived types."
+              ],
+              "source": {
+                "exercise": "6-5",
+                "pages": [
+                  9
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-5-c",
+              "type": "choice",
+              "sectionLabel": "6-5c",
+              "title": "Call the common interface",
+              "learningObjective": "Invoke methods using pointer member access.",
+              "prompt": "How should the loop call INFO() on each non-null pointer?",
+              "code": null,
+              "options": [
+                "for(int i=0;i<3;i++) arr[i]->INFO();",
+                "for(int i=0;i<3;i++) arr[i].INFO();",
+                "for(int i=0;i<=3;i++) arr[i]->INFO();",
+                "for(int i=1;i<3;i++) arr[i]->INFO();"
+              ],
+              "answer": 0,
+              "hint": "Invoke methods using pointer member access.",
+              "explanation": "Correct: indices 0,1,2 are valid and -> accesses a pointed-to object.",
+              "optionFeedback": [
+                "Correct: indices 0,1,2 are valid and -> accesses a pointed-to object.",
+                "arr[i] is a pointer, so dot does not access the object’s method.",
+                "Index 3 is out of bounds.",
+                "Starting at 1 skips the Student at index 0."
+              ],
+              "source": {
+                "exercise": "6-5",
+                "pages": [
+                  9
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-5-d",
+              "type": "choice",
+              "sectionLabel": "6-5d",
+              "title": "Predict the dispatched output",
+              "learningObjective": "Connect virtual dispatch to derived implementations.",
+              "prompt": "Each derived class overrides virtual INFO() as in the sheet. What does the loop print for Student, TA, Doctor in that order?",
+              "code": null,
+              "options": [
+                "I am an X / I am an X / I am an X",
+                "I am a Doctor / I am a TA / I am a Student",
+                "No output because base pointers cannot call virtual functions",
+                "I am a Student / I am a TA / I am a Doctor"
+              ],
+              "answer": 3,
+              "hint": "Connect virtual dispatch to derived implementations.",
+              "explanation": "Correct: each call dispatches to the actual derived object in array order.",
+              "optionFeedback": [
+                "That would be the base implementation; virtual dispatch selects the derived versions here.",
+                "The array order starts with Student and ends with Doctor.",
+                "Calling virtual methods through base pointers is precisely the intended mechanism.",
+                "Correct: each call dispatches to the actual derived object in array order."
+              ],
+              "source": {
+                "exercise": "6-5",
+                "pages": [
+                  9
+                ]
+              }
+            }
+          ],
+          "walkthrough": [
+            {
+              "line": 19,
+              "note": "Keep both addresses in one array of base pointers.",
+              "state": "team = [&sam, &jo]"
+            },
+            {
+              "line": 20,
+              "note": "On the first pass the pointer refers to a Student.",
+              "state": "p = &sam"
+            },
+            {
+              "line": 21,
+              "note": "The virtual call uses the actual object at that address.",
+              "state": "Output  Student"
+            },
+            {
+              "line": 20,
+              "note": "Move to the second pointer, which refers to a TA.",
+              "state": "p = &jo"
+            },
+            {
+              "line": 21,
+              "note": "The same expression now runs the TA implementation.",
+              "state": "Output  Student TA"
+            }
+          ]
+        },
+        {
+          "id": "pa6-level-6",
+          "title": "6-6: Trace virtual and non-virtual calls",
+          "description": "Predict which function runs when only one method is virtual.",
+          "intro": "Keep two values on paper as you trace the calls. The virtual method responds to the object. The non-virtual method depends on the type used to call it.",
+          "example": "#include <iostream>\nstruct A {\n  int i1 = 2;\n  virtual void m1(int j) { i1 += j; }\n  int m2() const { return i1; }\n};\nstruct B : A {\n  int i2 = 4;\n  void m1(int j) override { i2 += j; }\n  int m2() const { return i1 + i2; }\n};\nint main() {\n  B b;\n  A* p = &b;\n  p->m1(3);\n  std::cout << p->m2() << \" \";\n  std::cout << b.m2();\n}",
+          "concepts": [
+            "constructor chaining",
+            "state tracing",
+            "virtual dispatch",
+            "static binding"
+          ],
+          "source": {
+            "exercise": "6-6",
+            "pages": [
+              9,
+              10,
+              11
+            ]
+          },
+          "questions": [
+            {
+              "id": "pa6-level-6-a",
+              "type": "choice",
+              "sectionLabel": "6-6a",
+              "title": "Trace the base object",
+              "learningObjective": "Follow A’s constructor and update.",
+              "prompt": "What two values are printed?",
+              "code": "class A { protected: int i1; public: A(int n):i1(n){} virtual void m1(int j){i1+=j;} int m2(){return i1;} };\nclass B: public A { int i2; public: B(int n):A(2),i2(n){} void m1(int j) override {i2+=j;} int m2(){return i1+i2;} };\nA a(1); cout<<a.m2()<<\"\\n\"; a.m1(5); cout<<a.m2()<<\"\\n\";",
+              "options": [
+                "1 then 6",
+                "1 then 5",
+                "2 then 7",
+                "6 then 1"
+              ],
+              "answer": 0,
+              "hint": "Follow A’s constructor and update.",
+              "explanation": "Correct: A(1) sets i1=1 and m1(5) increases it to 6.",
+              "optionFeedback": [
+                "Correct: A(1) sets i1=1 and m1(5) increases it to 6.",
+                "m1 adds 5 to the existing 1; it does not replace it with 5.",
+                "Only B’s constructor fixes the base value at 2.",
+                "The first print occurs before the update."
+              ],
+              "source": {
+                "exercise": "6-6",
+                "pages": [
+                  9,
+                  10,
+                  11
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-6-b",
+              "type": "choice",
+              "sectionLabel": "6-6b",
+              "title": "Trace the derived object",
+              "learningObjective": "Track both base and derived state.",
+              "prompt": "What two values are printed?",
+              "code": "class A { protected: int i1; public: A(int n):i1(n){} virtual void m1(int j){i1+=j;} int m2(){return i1;} };\nclass B: public A { int i2; public: B(int n):A(2),i2(n){} void m1(int j) override {i2+=j;} int m2(){return i1+i2;} };\nB b(2); cout<<b.m2()<<\"\\n\"; b.m1(6); cout<<b.m2()<<\"\\n\";",
+              "options": [
+                "2 then 8",
+                "4 then 10",
+                "4 then 6",
+                "2 then 10"
+              ],
+              "answer": 1,
+              "hint": "Track both base and derived state.",
+              "explanation": "Correct: i1=2,i2=2 gives 4; B::m1(6) makes i2=8, giving 10.",
+              "optionFeedback": [
+                "B::m2 returns i1+i2, not just i2.",
+                "Correct: i1=2,i2=2 gives 4; B::m1(6) makes i2=8, giving 10.",
+                "The update adds six to i2, so the sum increases from 4 to 10.",
+                "The initial sum includes both 2-valued members."
+              ],
+              "source": {
+                "exercise": "6-6",
+                "pages": [
+                  9,
+                  10,
+                  11
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-6-c",
+              "type": "choice",
+              "sectionLabel": "6-6c",
+              "title": "Use a base pointer",
+              "learningObjective": "Distinguish virtual m1 from non-virtual m2.",
+              "prompt": "What two values are printed?",
+              "code": "class A { protected: int i1; public: A(int n):i1(n){} virtual void m1(int j){i1+=j;} int m2(){return i1;} };\nclass B: public A { int i2; public: B(int n):A(2),i2(n){} void m1(int j) override {i2+=j;} int m2(){return i1+i2;} };\nA* ptrA = new B(3); cout<<ptrA->m2()<<\"\\n\"; ptrA->m1(7); cout<<ptrA->m2()<<\"\\n\";",
+              "options": [
+                "5 then 12",
+                "2 then 9",
+                "2 then 2",
+                "3 then 10"
+              ],
+              "answer": 2,
+              "hint": "Distinguish virtual m1 from non-virtual m2.",
+              "explanation": "Correct: A::m2 reads i1=2 both times; virtual m1 changes i2 from 3 to 10.",
+              "optionFeedback": [
+                "This would use B::m2, but the call through A* binds to A::m2.",
+                "The virtual update changes B::i2, not A::i1.",
+                "Correct: A::m2 reads i1=2 both times; virtual m1 changes i2 from 3 to 10.",
+                "These are i2 values, whereas A::m2 returns i1."
+              ],
+              "source": {
+                "exercise": "6-6",
+                "pages": [
+                  9,
+                  10,
+                  11
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-6-d",
+              "type": "choice",
+              "sectionLabel": "6-6d",
+              "title": "Complete the full trace",
+              "learningObjective": "Combine both pointer types with earlier direct calls.",
+              "prompt": "The first four outputs for a and b are 1,6,4,10; the next two for ptrA are 2,2. What final pair completes the original program?",
+              "code": "class A { protected: int i1; public: A(int n):i1(n){} virtual void m1(int j){i1+=j;} int m2(){return i1;} };\nclass B: public A { int i2; public: B(int n):A(2),i2(n){} void m1(int j) override {i2+=j;} int m2(){return i1+i2;} };\nB* ptrB = new B(4); cout<<ptrB->m2()<<\"\\n\"; ptrB->m1(9); cout<<ptrB->m2()<<\"\\n\";",
+              "options": [
+                "4 then 13",
+                "2 then 2",
+                "6 then 9",
+                "6 then 15"
+              ],
+              "answer": 3,
+              "hint": "Combine both pointer types with earlier direct calls.",
+              "explanation": "Correct: B(4) has i1=2,i2=4; m1(9) makes i2=13. The full trace is 1,6,4,10,2,2,6,15.",
+              "optionFeedback": [
+                "B::m2 includes i1=2 as well as i2.",
+                "ptrB has static type B*, so B::m2 is called.",
+                "After adding nine, i2=13 and the returned sum is 15.",
+                "Correct: B(4) has i1=2,i2=4; m1(9) makes i2=13. The full trace is 1,6,4,10,2,2,6,15."
+              ],
+              "source": {
+                "exercise": "6-6",
+                "pages": [
+                  9,
+                  10,
+                  11
+                ]
+              }
+            }
+          ],
+          "walkthrough": [
+            {
+              "line": 13,
+              "note": "The object has the inherited value and its own value.",
+              "state": "i1 = 2, i2 = 4"
+            },
+            {
+              "line": 14,
+              "note": "The pointer type is A*, but the object is still a B.",
+              "state": "p = &b"
+            },
+            {
+              "line": 15,
+              "note": "Virtual dispatch chooses the override in B.",
+              "state": "j = 3"
+            },
+            {
+              "line": 9,
+              "note": "Change only the second value.",
+              "state": "i1 = 2, i2 = 7"
+            },
+            {
+              "line": 16,
+              "note": "The non-virtual call through A* reads only i1.",
+              "state": "Output  2"
+            },
+            {
+              "line": 17,
+              "note": "Calling through B adds both values.",
+              "state": "Output  2 9"
+            }
+          ]
+        },
+        {
+          "id": "pa6-level-7",
+          "title": "6-7: Safe and unsafe downcasts",
+          "description": "Check the result of a downcast before using it.",
+          "intro": "A vehicle pointer might refer to a car or to a different vehicle. A checked pointer cast returns nullptr if the object is incompatible. A virtual destructor makes this base polymorphic.",
+          "example": "#include <iostream>\nstruct MotorVehicle {\n  virtual ~MotorVehicle() = default;\n};\nstruct Car : MotorVehicle {\n  void board() { std::cout << \"In\"; }\n};\nvoid tryBoard(MotorVehicle* vehicle) {\n  Car* car = dynamic_cast<Car*>(vehicle);\n  if (car) car->board();\n  else std::cout << \" Skip\";\n}\nint main() {\n  Car taxi;\n  MotorVehicle other;\n  tryBoard(&taxi);\n  tryBoard(&other);\n}",
+          "concepts": [
+            "static type",
+            "dynamic type",
+            "static_cast",
+            "dynamic_cast"
+          ],
+          "source": {
+            "exercise": "6-7",
+            "pages": [
+              11,
+              12
+            ]
+          },
+          "questions": [
+            {
+              "id": "pa6-level-7-a",
+              "type": "choice",
+              "sectionLabel": "6-7a",
+              "title": "Check the pointer interface",
+              "learningObjective": "Determine which members the static type exposes.",
+              "prompt": "Consider each line independently after initialization. Which line fails to compile because the static pointer type lacks the member?",
+              "code": "class MotorVehicle { public: virtual ~MotorVehicle() = default; void accelerate(int); void display(); };\nclass Car: public MotorVehicle { public: Car(const char*,int); void display(); void boarding(int); };\n// Assume all declared methods/constructors are defined. display() is non-virtual.\nMotorVehicle* mvPtr = new Car(\"Porsche 911\",300);",
+              "options": [
+                "mvPtr->accelerate(12);",
+                "mvPtr->boarding(3);",
+                "mvPtr->display();",
+                "static_cast<Car*>(mvPtr)->boarding(2);"
+              ],
+              "answer": 1,
+              "hint": "Determine which members the static type exposes.",
+              "explanation": "Correct: MotorVehicle has no boarding member, even though this pointer refers to a Car.",
+              "optionFeedback": [
+                "accelerate belongs to MotorVehicle and is accessible through MotorVehicle*.",
+                "Correct: MotorVehicle has no boarding member, even though this pointer refers to a Car.",
+                "MotorVehicle declares display, so the call is available.",
+                "The actual object is a Car, so this downcast and derived-member call are valid under the supplied assumptions."
+              ],
+              "source": {
+                "exercise": "6-7",
+                "pages": [
+                  11,
+                  12
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-7-b",
+              "type": "choice",
+              "sectionLabel": "6-7b",
+              "title": "Distinguish binding from slicing",
+              "learningObjective": "Explain non-virtual method selection without object slicing.",
+              "prompt": "With the invalid boarding line omitted, what does mvPtr->display() select, and is the Car object sliced?",
+              "code": "class MotorVehicle { public: virtual ~MotorVehicle() = default; void accelerate(int); void display(); };\nclass Car: public MotorVehicle { public: Car(const char*,int); void display(); void boarding(int); };\n// Assume all declared methods/constructors are defined. display() is non-virtual.\nMotorVehicle* mvPtr = new Car(\"Porsche 911\",300);\nmvPtr->display();",
+              "options": [
+                "Car::display; the object is sliced.",
+                "Car::display; virtual dispatch always occurs through pointers.",
+                "MotorVehicle::display; no slicing occurs.",
+                "The call cannot compile because Car also declares display."
+              ],
+              "answer": 2,
+              "hint": "Explain non-virtual method selection without object slicing.",
+              "explanation": "Correct: static type selects MotorVehicle::display; the pointed-to object remains a complete Car.",
+              "optionFeedback": [
+                "display is non-virtual, and a pointer conversion does not copy/slice the object.",
+                "A pointer alone does not make a non-virtual function virtual.",
+                "Correct: static type selects MotorVehicle::display; the pointed-to object remains a complete Car.",
+                "The static type exposes MotorVehicle::display, so this call is not ambiguous."
+              ],
+              "source": {
+                "exercise": "6-7",
+                "pages": [
+                  11,
+                  12
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-7-c",
+              "type": "choice",
+              "sectionLabel": "6-7c",
+              "title": "Recognize an invalid unchecked cast",
+              "learningObjective": "Avoid treating static_cast as a runtime type check.",
+              "prompt": "Here the object is only a MotorVehicle. Which statement correctly describes the downcast and subsequent calls?",
+              "code": "class MotorVehicle { public: virtual ~MotorVehicle() = default; void accelerate(int); void display(); };\nclass Car: public MotorVehicle { public: Car(const char*,int); void display(); void boarding(int); };\n// Assume all declared methods/constructors are defined. display() is non-virtual.\nMotorVehicle* mvPtr = new MotorVehicle;\nCar* carPtr = static_cast<Car*>(mvPtr);\ncarPtr->display();\ncarPtr->boarding(3);",
+              "options": [
+                "The syntax can compile, but the downcast has undefined behavior because the object is not a Car; no later output is guaranteed.",
+                "The cast safely returns nullptr.",
+                "The cast constructs a new Car around the MotorVehicle.",
+                "Both display() and boarding() are guaranteed to work."
+              ],
+              "answer": 0,
+              "hint": "Avoid treating static_cast as a runtime type check.",
+              "explanation": "Correct: static_cast does not validate the dynamic type; this object is not a Car or a Car base subobject.",
+              "optionFeedback": [
+                "Correct: static_cast does not validate the dynamic type; this object is not a Car or a Car base subobject.",
+                "A checked pointer dynamic_cast can return nullptr; static_cast supplies no such check.",
+                "Casting does not construct a different object.",
+                "The invalid downcast does not provide a valid Car object or guaranteed behavior."
+              ],
+              "source": {
+                "exercise": "6-7",
+                "pages": [
+                  11,
+                  12
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-7-d",
+              "type": "choice",
+              "sectionLabel": "6-7d",
+              "title": "Check the dynamic type safely",
+              "learningObjective": "Use dynamic_cast and test failure before dereferencing.",
+              "prompt": "What happens in this complete checked-cast sequence?",
+              "code": "class MotorVehicle { public: virtual ~MotorVehicle() = default; void accelerate(int); void display(); };\nclass Car: public MotorVehicle { public: Car(const char*,int); void display(); void boarding(int); };\n// Assume all declared methods/constructors are defined. display() is non-virtual.\nMotorVehicle* mvPtr = new MotorVehicle;\nCar* carPtr = dynamic_cast<Car*>(mvPtr);\nif(carPtr == nullptr) cout<<\"Error!!\";\nelse carPtr->boarding(3);",
+              "options": [
+                "boarding(3) runs on the MotorVehicle.",
+                "The cast changes mvPtr into a Car.",
+                "Compilation fails because a polymorphic base cannot be downcast.",
+                "dynamic_cast returns nullptr and the program prints Error!!."
+              ],
+              "answer": 3,
+              "hint": "Use dynamic_cast and test failure before dereferencing.",
+              "explanation": "Correct: the virtual destructor makes the base polymorphic; the failed pointer cast returns nullptr.",
+              "optionFeedback": [
+                "The check prevents entering the branch because there is no Car object.",
+                "Casting does not change the object’s dynamic type.",
+                "A polymorphic base supports this runtime-checked pointer downcast with RTTI enabled.",
+                "Correct: the virtual destructor makes the base polymorphic; the failed pointer cast returns nullptr."
+              ],
+              "source": {
+                "exercise": "6-7",
+                "pages": [
+                  11,
+                  12
+                ]
+              }
+            }
+          ],
+          "walkthrough": [
+            {
+              "line": 16,
+              "note": "Pass a pointer to a real Car.",
+              "state": "vehicle = &taxi"
+            },
+            {
+              "line": 9,
+              "note": "The object is a Car, so the cast succeeds.",
+              "state": "car = &taxi"
+            },
+            {
+              "line": 10,
+              "note": "A valid pointer permits the call to board.",
+              "state": "Output  In"
+            },
+            {
+              "line": 17,
+              "note": "The next object is an ordinary MotorVehicle.",
+              "state": "vehicle = &other"
+            },
+            {
+              "line": 9,
+              "note": "This vehicle has no Car part.",
+              "state": "car = nullptr"
+            },
+            {
+              "line": 11,
+              "note": "The fallback avoids calling a method through a null pointer.",
+              "state": "Output  In Skip"
+            }
+          ]
+        },
+        {
+          "id": "pa6-level-8",
+          "title": "6-8: Music streaming polymorphism",
+          "description": "Play different media through a single helper function.",
+          "intro": "The helper accepts any Media object by reference. Each derived class supplies its own play method. Adding another media type leaves the helper unchanged.",
+          "example": "#include <iostream>\nstruct Media {\n  virtual void play() const = 0;\n  virtual ~Media() = default;\n};\nstruct Song : Media {\n  void play() const override {\n    std::cout << \"Song \";\n  }\n};\nstruct Podcast : Media {\n  void play() const override {\n    std::cout << \"Podcast\";\n  }\n};\nvoid start(const Media& item) {\n  item.play();\n}\nint main() {\n  Song song;\n  Podcast episode;\n  start(song);\n  start(episode);\n}",
+          "concepts": [
+            "inheritance",
+            "virtual methods",
+            "constructors",
+            "base-pointer helpers"
+          ],
+          "source": {
+            "exercise": "6-8",
+            "pages": [
+              13,
+              14,
+              15
+            ]
+          },
+          "questions": [
+            {
+              "id": "pa6-level-8-a",
+              "type": "choice",
+              "sectionLabel": "6-8a",
+              "title": "Define the common interface",
+              "learningObjective": "Declare shared operations for dynamic dispatch.",
+              "prompt": "Which Media public interface supports derived play/details behavior and safe deletion through Media*?",
+              "code": null,
+              "options": [
+                "void play(); void stop(); void displayDetails(); ~Media() = default;",
+                "virtual void play(); virtual void stop(); virtual void displayDetails(); virtual ~Media() = default;",
+                "static void play(); static void stop(); static void displayDetails();",
+                "virtual void play(int); virtual void stop(int); virtual void displayDetails(int);"
+              ],
+              "answer": 1,
+              "hint": "Declare shared operations for dynamic dispatch.",
+              "explanation": "Correct: virtual operations permit dispatch, and a virtual destructor permits safe polymorphic deletion.",
+              "optionFeedback": [
+                "The operations are non-virtual and deleting derived objects through a non-virtual base destructor is unsafe.",
+                "Correct: virtual operations permit dispatch, and a virtual destructor permits safe polymorphic deletion.",
+                "Static methods cannot provide the required per-object virtual behavior.",
+                "These parameter signatures do not match the no-argument operations used by the helpers."
+              ],
+              "source": {
+                "exercise": "6-8",
+                "pages": [
+                  13,
+                  14,
+                  15
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-8-b",
+              "type": "choice",
+              "sectionLabel": "6-8b",
+              "title": "Initialize a derived media item",
+              "learningObjective": "Reuse Media initialization and store type-specific metadata.",
+              "prompt": "Media has protected string title and public Media(string). Song has string artist. Which Song constructor correctly initializes both? Assume std::string is available.",
+              "code": null,
+              "options": [
+                "Song(string t,string a) : Media(a), artist(t) {}",
+                "Song(string t,string a) : Media(t), artist(t) {}",
+                "Song(string t,string a) : Media(t), artist(a) {}",
+                "Song(string t,string a) : artist(a) {}"
+              ],
+              "answer": 2,
+              "hint": "Reuse Media initialization and store type-specific metadata.",
+              "explanation": "Correct: the base stores t as title and Song stores a as artist.",
+              "optionFeedback": [
+                "The song title and artist have been swapped.",
+                "This stores the title as the artist and ignores a.",
+                "Correct: the base stores t as title and Song stores a as artist.",
+                "Media has no default constructor in this context, so its required initialization is missing."
+              ],
+              "source": {
+                "exercise": "6-8",
+                "pages": [
+                  13,
+                  14,
+                  15
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-8-c",
+              "type": "choice",
+              "sectionLabel": "6-8c",
+              "title": "Forward through the shared interface",
+              "learningObjective": "Implement the global helper without slicing or recursion.",
+              "prompt": "Assume media is non-null and Media::play() is public virtual. Which playMediaItem implementation preserves derived behavior?",
+              "code": null,
+              "options": [
+                "void playMediaItem(Media* media) { media->play(); }",
+                "void playMediaItem(Media* media) { media->Media::play(); }",
+                "void playMediaItem(Media* media) { playMediaItem(media); }",
+                "void playMediaItem(Media* media) { media->stop(); }"
+              ],
+              "answer": 0,
+              "hint": "Implement the global helper without slicing or recursion.",
+              "explanation": "Correct: the virtual call selects the actual object’s play implementation.",
+              "optionFeedback": [
+                "Correct: the virtual call selects the actual object’s play implementation.",
+                "Explicitly qualifying Media::play bypasses virtual dispatch.",
+                "This calls itself recursively instead of playing the item.",
+                "This performs the stop operation rather than play."
+              ],
+              "source": {
+                "exercise": "6-8",
+                "pages": [
+                  13,
+                  14,
+                  15
+                ]
+              }
+            },
+            {
+              "id": "pa6-level-8-d",
+              "type": "choice",
+              "sectionLabel": "6-8d",
+              "title": "Trace the helper calls",
+              "learningObjective": "Apply virtual dispatch and inherited behavior to the same object.",
+              "prompt": "media1 points to Song(\"Bohemian Rhapsody\",\"Queen\"). Song overrides play and displayDetails but inherits Media::stop. The three helpers call play(), stop(), displayDetails() on their argument. Which behavior sequence occurs?",
+              "code": "Media* media1 = new Song(\"Bohemian Rhapsody\", \"Queen\");\nplayMediaItem(media1);\nstopMediaItem(media1);\ndisplayMediaDetails(media1);",
+              "options": [
+                "Song play; Podcast stop; Playlist details.",
+                "Media play; Media stop; Media details.",
+                "Song play; Song stop override; Media details.",
+                "Song play; Media stop; Song details."
+              ],
+              "answer": 3,
+              "hint": "Apply virtual dispatch and inherited behavior to the same object.",
+              "explanation": "Correct: dispatch uses the Song overrides where present and the inherited Media::stop otherwise.",
+              "optionFeedback": [
+                "All three helpers receive media1; the function name does not switch to another object.",
+                "Virtual play and displayDetails dispatch to Song, which overrides them.",
+                "Song has no stop override here and does override displayDetails.",
+                "Correct: dispatch uses the Song overrides where present and the inherited Media::stop otherwise."
+              ],
+              "source": {
+                "exercise": "6-8",
+                "pages": [
+                  13,
+                  14,
+                  15
+                ]
+              }
+            }
+          ],
+          "walkthrough": [
+            {
+              "line": 22,
+              "note": "Pass the original song by reference.",
+              "state": "item refers to song"
+            },
+            {
+              "line": 17,
+              "note": "The virtual call selects the song implementation.",
+              "state": "Output  Song"
+            },
+            {
+              "line": 23,
+              "note": "The same helper can receive a podcast.",
+              "state": "item refers to episode"
+            },
+            {
+              "line": 17,
+              "note": "The podcast supplies its own implementation.",
+              "state": "Output  Song Podcast"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

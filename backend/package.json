@@ -1,0 +1,27 @@
+{
+  "name": "playtocode-backend",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "serve": "firebase emulators:start --project demo-playtocode --only auth,firestore,functions,hosting,storage",
+    "deploy": "firebase deploy --only functions,firestore,storage,hosting",
+    "test:integration": "node test/integration.mjs",
+    "test:rules": "node test/rules.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0",
+    "pdfjs-dist": "^5.4.624"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.0",
+    "firebase": "^11.0.0",
+    "firebase-tools": "^14.0.0"
+  }
+}

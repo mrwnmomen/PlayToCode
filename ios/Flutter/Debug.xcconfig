@@ -1,0 +1,5 @@
+#include "Generated.xcconfig"
+
+// Ad-hoc simulator signing preserves Firebase Auth keychain access.
+CODE_SIGNING_ALLOWED[sdk=iphonesimulator*] = YES
+CODE_SIGN_IDENTITY[sdk=iphonesimulator*] = -

@@ -1,0 +1,55 @@
+{
+  "recordedAt": "2026-12-09T00:53:19.694572+00:00",
+  "scope": "Local connected implementation; not production or native UI certification",
+  "curriculum": {
+    "units": 11,
+    "lessons": 33,
+    "questions": 165
+  },
+  "checks": {
+    "flutterTests": {
+      "passed": 28,
+      "workspace": "/private/tmp/playtocode-native-check",
+      "notes": "Atomic copy of current source avoids iCloud placeholders"
+    },
+    "dartAnalysis": "No issues found",
+    "backendDomain": {
+      "passed": 7
+    },
+    "backendIntegration": "Passed including replacement/deletion cleanup of original assignment attachments",
+    "securityRules": "Passed denial of direct client profile writes, answer reads and source access",
+    "productionBundlePreparation": "Passed; no deployment performed",
+    "selectedCppCompilation": {
+      "passed": 14,
+      "receipt": "cpp-checks.json"
+    },
+    "iosSimulatorBuild": "Failed during Firebase gRPC extraction: no space left on device",
+    "finalWebRelease": "Passed; updated running preview at http://127.0.0.1:8082",
+    "androidReleaseConfig": {
+      "manifest": "Internet permission present",
+      "signing": "Release uses private keystore settings; no debug-key fallback",
+      "build": "Not verified; SDK/signing and disk space pending",
+      "localEmulators": "Debug-only HTTP permission for localhost, 127.0.0.1 and 10.0.2.2; XML parsed. Not runtime-verified."
+    }
+  },
+  "sourceHashes": {
+    "lib/services/cloud_service.dart": "e4520559ca33f260598d56670454e14edc085cfcddb76a800c41d990776d77dc",
+    "lib/screens/online_portal.dart": "2a00452b20b3186af0ae7f22d1e1a34029813ce48ea3814b928ed396703df956",
+    "assets/content/classic.json": "aebd398fd58c06eaba03bff06fbbe1b094a501a7f5118b6c185ce243a95ac801",
+    "backend/src/domain.js": "9a5896fd71df3dcb61233507772bc86a74af8127fe702db73cfebec02fe029fc",
+    "backend/src/index.js": "dea05ab354f9a32e82ae85eb25869aee4112572cfeaa5ea57880e5c889e65eee",
+    "instructor/app.js": "8c73c1be18b40ff931940c6f9dc9844671ec4b1f643d6d1fd9920b83a6758173",
+    "tools/prepare_release.mjs": "f5eda66988dcf74a60c500916aefb7fe3e8137bbdf5c5bdae6b6ab3d5b4470aa",
+    "android/app/src/main/AndroidManifest.xml": "f8d7f42b24c2c157709787b8aa35a60d769ef0e65f5882fab4a12ca08c0426e5",
+    "android/app/build.gradle.kts": "6118dfaaf6c1ac2a65d8a27e72abc697d8c8879c63ddd8de24824db789add602",
+    "android/app/src/debug/AndroidManifest.xml": "23d7e1858287297c37467f4270f37e56738934667c09b60afc6d2d4befa557ba",
+    "android/app/src/debug/res/xml/debug_network_security_config.xml": "9484912f51b0ba3b6632f3d99a5eb8a4b24ea1b4108af4848e7a076196093aca"
+  },
+  "remaining": [
+    "Free at least 8 GB before native compilation",
+    "Real Firebase project and platform client settings",
+    "Production deployment and verification",
+    "Visual student/instructor QA and accessibility review",
+    "Educational content review before student study"
+  ]
+}

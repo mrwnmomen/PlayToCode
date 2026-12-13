@@ -1,0 +1,90 @@
+{
+  "standard": "C++17",
+  "scope": "14 selected executable tracing and input questions; not a complete educational review",
+  "results": [
+    {
+      "id": "u7-l1-q2",
+      "observed": "3",
+      "expected": "3",
+      "passed": true
+    },
+    {
+      "id": "u7-l2-q1",
+      "observed": "10",
+      "expected": "10",
+      "passed": true
+    },
+    {
+      "id": "u8-l1-q1",
+      "observed": "6",
+      "expected": "6",
+      "passed": true
+    },
+    {
+      "id": "u8-l1-q4",
+      "observed": "9",
+      "expected": "9",
+      "passed": true
+    },
+    {
+      "id": "u8-l3-q1",
+      "observed": "8",
+      "expected": "8",
+      "passed": true
+    },
+    {
+      "id": "u9-l1-q4",
+      "observed": "2",
+      "expected": "2",
+      "passed": true
+    },
+    {
+      "id": "u9-l3-q3",
+      "observed": "7",
+      "expected": "7",
+      "passed": true
+    },
+    {
+      "id": "u10-l2-q1",
+      "observed": "5",
+      "expected": "5",
+      "passed": true
+    },
+    {
+      "id": "u10-l2-q4",
+      "observed": "5",
+      "expected": "5",
+      "passed": true
+    },
+    {
+      "id": "input-l1-q2",
+      "observed": "11",
+      "expected": "11",
+      "passed": true
+    },
+    {
+      "id": "input-l1-q4",
+      "observed": "Ada",
+      "expected": "Ada",
+      "passed": true
+    },
+    {
+      "id": "input-l1-q5",
+      "observed": "9",
+      "expected": "9",
+      "passed": true
+    },
+    {
+      "id": "input-l2-q2",
+      "observed": "New Cairo",
+      "expected": "New Cairo",
+      "passed": true
+    },
+    {
+      "id": "input-l3-q2",
+      "observed": "invalid",
+      "expected": "invalid",
+      "passed": true
+    }
+  ]
+}

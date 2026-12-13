@@ -1,0 +1,9 @@
+{
+  "projectId": "your-firebase-project",
+  "webApiKey": "copy-public-web-api-key",
+  "webAppId": "1:123456789:web:replace-me",
+  "senderId": "123456789",
+  "studentSite": "your-student-hosting-site",
+  "instructorSite": "your-instructor-hosting-site",
+  "storageBucket": "your-firebase-project.firebasestorage.app"
+}

@@ -1,0 +1,32 @@
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/android/local.properties
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/ios/Pods/
+.DS_Store
+*.iml
+.idea/
+
+# Local service output and secrets
+backend/node_modules/
+backend/.env*
+!backend/.env.example
+.firebase/
+*-debug.log
+flutter_*.log
+
+.release/
+firebase.production.json
+
+# Private mobile signing material
+android/key.properties
+*.jks
+*.keystore
+
+.local/
