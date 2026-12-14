@@ -12,7 +12,7 @@ import 'main.dart' show Foundry, Welcome, playToCodeTheme, ink, yellow;
 import 'screens/lesson_screen.dart';
 import 'services/app_state.dart';
 
-const labVersion = '1.0.20+21';
+const labVersion = '1.0.22+23';
 
 Future<void> main() async {
   // Use AOT on a physical phone so Home Screen launches need no debugger.
@@ -792,12 +792,10 @@ class _DeskState extends State<Desk> {
                             _ => tools()
                           },
                           section('What’s new · v$labVersion', const [
-                            Text('• Softer map edges and a new jump button.'),
+                            Text('• Smoother map fades and a lower menu bar.'),
+                            Text('• Larger arrow to return to your lesson.'),
                             Text(
-                                '• Match bays, units and lesson numbers in Browse.'),
-                            Text('• 17 typed blanks and 6 code block puzzles.'),
-                            Text(
-                                '• Six streak flames and email verification status.'),
+                                '• Build main.cpp by tapping or dragging code into numbered lines.'),
                           ]),
                         ])))),
         bottomNavigationBar: Theme(

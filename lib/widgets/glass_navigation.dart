@@ -68,11 +68,13 @@ class _GlassNavigationState extends State<GlassNavigation> {
 
   @override
   Widget build(BuildContext context) {
+    final side = widget.connected ? 10.0 : 20.0;
+    final inset = MediaQuery.paddingOf(context);
     return SafeArea(
       top: false,
-      minimum: widget.connected
-          ? const EdgeInsets.fromLTRB(10, 8, 10, 12)
-          : const EdgeInsets.fromLTRB(20, 8, 20, 12),
+      bottom: false,
+      minimum: EdgeInsets.fromLTRB(side, 8, side,
+          (inset.bottom - 12).clamp(8.0, double.infinity).toDouble()),
       child: SizedBox(
         height: 76,
         child: !widget.connected &&
@@ -231,37 +233,24 @@ class UnderBarContent extends StatelessWidget {
       // Match the safe areas and continue the transition beyond the controls.
       final start = top ? Alignment.topCenter : Alignment.bottomCenter;
       final end = top ? Alignment.bottomCenter : Alignment.topCenter;
-      final opacity = top && textHeader
-          ? const [.98, .96, .92, .73, .38, .09, 0.0]
-          : const [.81, .69, .50, .30, .13, .03, 0.0];
+      final alpha = MediaQuery.highContrastOf(context)
+          ? .95
+          : top && textHeader
+              ? .85
+              : .66;
       return Positioned(
           top: top ? 0 : null,
           bottom: top ? null : 0,
           left: 0,
           right: 0,
-          height: extent + (top ? 28 : 32),
+          height: extent + 54,
           child: IgnorePointer(
-              child: ClipRect(
-                  child: _EdgeBlur(
-            top: top,
-            child: DecoratedBox(
-                decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                        begin: start,
-                        end: end,
-                        stops: const [
-                  0,
-                  .22,
-                  .42,
-                  .60,
-                  .76,
-                  .90,
-                  1
-                ],
-                        colors: [
-                  for (final alpha in opacity) color.withValues(alpha: alpha)
-                ]))),
-          ))));
+              child: DecoratedBox(
+                  decoration: BoxDecoration(
+                      gradient: LinearGradient(begin: start, end: end, colors: [
+            color.withValues(alpha: alpha),
+            color.withValues(alpha: 0)
+          ])))));
     }
 
     return Stack(fit: StackFit.expand, children: [
@@ -269,52 +258,5 @@ class UnderBarContent extends StatelessWidget {
       if (bars.top > 0) shade(true),
       if (bars.bottom > 0) shade(false)
     ]);
-  }
-}
-
-// Keep the overlay independent of the filter. A ShaderMask above a
-// BackdropFilter creates an isolated layer and can hide the backdrop.
-class _EdgeBlur extends StatefulWidget {
-  const _EdgeBlur({required this.top, required this.child});
-  final bool top;
-  final Widget child;
-  @override
-  State<_EdgeBlur> createState() => _EdgeBlurState();
-}
-
-class _EdgeBlurState extends State<_EdgeBlur> {
-  static final _program =
-      FragmentProgram.fromAsset('assets/shaders/scroll_edge.frag');
-  FragmentShader? _shader;
-  @override
-  void initState() {
-    super.initState();
-    if (ImageFilter.isShaderFilterSupported) _load();
-  }
-
-  Future<void> _load() async {
-    try {
-      final program = await _program;
-      if (mounted) setState(() => _shader = program.fragmentShader());
-    } catch (e) {
-      debugPrint('Using the tint-only scroll edge: $e');
-    }
-  }
-
-  @override
-  void dispose() {
-    _shader?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final shader = _shader;
-    if (shader == null || MediaQuery.highContrastOf(context))
-      return widget.child;
-    shader.setFloat(2, widget.top ? 0 : 1);
-    shader.setFloat(3, 7 * MediaQuery.devicePixelRatioOf(context));
-    return BackdropFilter(
-        filter: ImageFilter.shader(shader), child: widget.child);
   }
 }

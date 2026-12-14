@@ -42,13 +42,25 @@ void main() {
     final state = await practiceState(order: true);
     await t.pumpWidget(MaterialApp(home: LessonScreen(state: state)));
     await t.pumpAndSettle();
-    await t.timedDrag(find.text('First'), const Offset(0, 100),
-        const Duration(milliseconds: 500));
+    expect(find.text('main.cpp'), findsOneWidget);
+    expect(state.checkAnswer(), isFalse);
+    await t.ensureVisible(find.text('First'));
     await t.pumpAndSettle();
-    expect(state.session!.order, [1, 0]);
-    await t.tap(find.text('Undo'));
+    final start = t.getCenter(find.text('First'));
+    final end = t.getCenter(find.text('Select line'));
+    final gesture = await t.startGesture(start);
+    await t.pump(const Duration(milliseconds: 250));
+    await gesture.moveTo(end);
+    await t.pump();
+    await gesture.up();
     await t.pumpAndSettle();
-    expect(state.session!.order, [0, 1]);
+    expect(state.session!.order, [-1, 0]);
+    expect(state.checkAnswer(), isFalse);
+    await t.ensureVisible(find.byTooltip('Undo'));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Undo'));
+    await t.pumpAndSettle();
+    expect(state.session!.order, [-1, -1]);
     await state.flush();
   });
 
@@ -95,7 +107,15 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+
+    for (final text in ['First', 'Second']) {
+      await tester.ensureVisible(find.text(text));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(find.byTooltip('Move line 2 up'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Move line 2 up'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Check answer'));
@@ -134,6 +154,14 @@ void main() {
       (tester) async {
     final state = await practiceState(order: true);
     await tester.pumpWidget(MaterialApp(home: LessonScreen(state: state)));
+    await tester.pumpAndSettle();
+    for (final text in ['First', 'Second']) {
+      await tester.ensureVisible(find.text(text));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.byTooltip('Move line 2 up'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Move line 2 up'));
     await tester.pumpAndSettle();

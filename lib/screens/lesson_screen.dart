@@ -194,6 +194,7 @@ class _LessonScreenState extends State<LessonScreen> {
                 change: widget.state.setBlocks)
           else if (question.isOrder) ...[
             OrderEditor(
+                tray: true,
                 key: ValueKey((question.id, session.retrying)),
                 lines: question.options,
                 order: session.order,

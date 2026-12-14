@@ -27,80 +27,69 @@ class _JumpState extends State<CurrentLessonJump> {
   }
 
   @override
-  Widget build(BuildContext context) => NotificationListener<
-          ScrollNotification>(
-      onNotification: (n) {
-        refresh();
-        return false;
-      },
-      child: Stack(children: [
-        Positioned.fill(child: widget.child),
-        Positioned(
-            right: 18,
-            bottom: MediaQuery.paddingOf(context).bottom.clamp(0, 48) + 92,
-            child: AnimatedSwitcher(
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 190),
-                switchInCurve: Curves.easeOutBack,
-                transitionBuilder: (child, anim) =>
-                    ScaleTransition(scale: anim, child: child),
-                child: !visible
-                    ? const SizedBox.shrink()
-                    : Tooltip(
-                        message: 'Back to current lesson',
-                        child: DecoratedBox(
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(21),
-                                boxShadow: const [
-                                  BoxShadow(
-                                      color: Color(0xff242442),
-                                      offset: Offset(0, 4)),
-                                  BoxShadow(
-                                      color: Color(0x247958ed),
-                                      blurRadius: 14,
-                                      offset: Offset(0, 6))
-                                ]),
-                            child: Material(
-                                color: const Color(0xfff3edff),
-                                shape: RoundedRectangleBorder(
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            refresh();
+            return false;
+          },
+          child: Stack(children: [
+            Positioned.fill(child: widget.child),
+            Positioned(
+                right: 18,
+                bottom: MediaQuery.paddingOf(context).bottom.clamp(0, 48) + 92,
+                child: AnimatedSwitcher(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 190),
+                    switchInCurve: Curves.easeOutBack,
+                    transitionBuilder: (child, anim) =>
+                        ScaleTransition(scale: anim, child: child),
+                    child: !visible
+                        ? const SizedBox.shrink()
+                        : Tooltip(
+                            message: 'Back to current lesson',
+                            child: DecoratedBox(
+                                decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(21),
-                                    side: const BorderSide(
-                                        color: Color(0xff242442), width: 2)),
-                                clipBehavior: Clip.antiAlias,
-                                child: InkWell(
-                                    onTap: () {
-                                      final anchor = target;
-                                      if (anchor != null && anchor.mounted)
-                                        Scrollable.ensureVisible(anchor,
-                                            alignment: .38,
-                                            duration:
-                                                MediaQuery.disableAnimationsOf(
-                                                        context)
+                                    boxShadow: const [
+                                      BoxShadow(
+                                          color: Color(0xff242442),
+                                          offset: Offset(0, 4)),
+                                      BoxShadow(
+                                          color: Color(0x247958ed),
+                                          blurRadius: 14,
+                                          offset: Offset(0, 6))
+                                    ]),
+                                child: Material(
+                                    color: const Color(0xfff3edff),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(21),
+                                        side: const BorderSide(
+                                            color: Color(0xff242442),
+                                            width: 2)),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: InkWell(
+                                        onTap: () {
+                                          final anchor = target;
+                                          if (anchor != null && anchor.mounted)
+                                            Scrollable.ensureVisible(anchor,
+                                                alignment: .38,
+                                                duration: MediaQuery
+                                                        .disableAnimationsOf(
+                                                            context)
                                                     ? Duration.zero
                                                     : const Duration(
                                                         milliseconds: 460),
-                                            curve: Curves.easeInOutCubic);
-                                    },
-                                    child: const SizedBox.square(
-                                        dimension: 54,
-                                        child: Stack(
-                                            alignment: Alignment.center,
-                                            children: [
-                                              Icon(Icons.arrow_upward_rounded,
-                                                  color: Color(0xff633ac4),
-                                                  size: 34),
-                                              Positioned(
-                                                  top: 6,
-                                                  right: 5,
-                                                  child: Icon(
-                                                      Icons
-                                                          .auto_awesome_rounded,
-                                                      size: 13,
-                                                      color:
-                                                          Color(0xff9f6a00))),
-                                            ])))))))),
-      ]));
+                                                curve: Curves.easeInOutCubic);
+                                        },
+                                        child: const SizedBox.square(
+                                            dimension: 66,
+                                            child: Icon(
+                                                Icons.arrow_upward_rounded,
+                                                color: Color(0xff633ac4),
+                                                size: 43)))))))),
+          ]));
 }
 
 class CurrentLessonAnchor extends StatefulWidget {
