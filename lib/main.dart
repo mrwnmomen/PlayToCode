@@ -1,3 +1,4 @@
+import 'widgets/mistake_notebook.dart';
 import 'package:playtocode/widgets/streak_flame.dart';
 import 'widgets/current_lesson_jump.dart';
 import 'widgets/practice_topics.dart';
@@ -816,6 +817,33 @@ class _FoundryState extends State<Foundry> {
                       child: const Text('Start review →'))
                 ])),
             const SizedBox(height: 24),
+            if (s.mistakeHistory.isNotEmpty) ...[
+              Panel(
+                  child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.auto_stories_rounded,
+                          color: menuAccent, size: 32),
+                      title: const Text('Mistake notebook',
+                          style: TextStyle(fontFamily: 'Lilita', fontSize: 21)),
+                      subtitle: Text(
+                          '${s.mistakes.length} to revisit · ${s.mistakeHistory.difference(s.mistakes).length} corrected'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () async {
+                        final id = await Navigator.of(c).push<String>(
+                            MaterialPageRoute(
+                                builder: (_) => MistakeNotebook(state: s)));
+                        if (!c.mounted || id == null) return;
+                        if (s.session != null) {
+                          await handleActiveSession(s);
+                          return;
+                        }
+                        if (s.retryMistake(id)) {
+                          await Navigator.of(c).push(MaterialPageRoute(
+                              builder: (_) => LessonScreen(state: s)));
+                        }
+                      })),
+              const SizedBox(height: 24),
+            ],
             if (s.canReview) ...[
               caption('PRACTICE BY TOPIC'),
               const SizedBox(height: 10),
