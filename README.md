@@ -1,24 +1,12 @@
 # PlayToCode
 
-## Restored offline Lab 1.0.16+17
-
-The iPhone Lab starts from `lib/dev_main.dart`. It includes the developer desk, learner preview, Quests and Profile. Lab progress is temporary. No Firebase account or backend is needed.
-
-To reproduce the standalone iPhone Lab from this snapshot, use a fresh checkout in a path without spaces. The patch below restores the offline dependencies and iOS build settings. Select your signing team for Runner in Xcode before running on a physical device.
-
-```sh
-git apply docs/offline-lab.patch
-flutter pub get
-flutter run --profile --dart-define=LOCAL_LAB=true -t lib/dev_main.dart
-```
-
-See [Lab controls](docs/developer-lab.md). The unpatched project also contains a separate connected app. Its default entry point opens a different interface and can replace the Lab if installed under the same bundle ID.
-
-## Connected development environment
-
 Flutter C++ learning app with a connected Classic Campaign and instructor-authored weekly campaigns. Firebase Authentication handles accounts; a Node.js API owns grading, learning progress, rewards and class permissions. The instructor dashboard is a separate web app.
 
-### Run locally
+## Demo Lab
+
+Run `flutter run --debug -t lib/dev_main.dart` for the standalone [developer Lab](docs/developer-lab.md). The Lab includes a learner preview, lesson shortcuts, and the current version and change summary.
+
+## Run locally
 
 Double-click **Start PlayToCode.command**, or run `./tools/start_local.sh`. Requires Flutter, Node.js 22, Java and Python where used. The launcher starts local Firebase emulators if needed, seeds local test accounts and starts the Flutter web client. It uses the installed Flutter SDK, with `FLUTTER_BIN` available to override its path. Stop an already running student preview on port 8082 before using the launcher.
 
