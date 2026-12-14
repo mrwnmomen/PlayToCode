@@ -20,9 +20,11 @@ export function validateCampaign(raw){
  }
  demand(Array.isArray(l.concepts)&&l.concepts.every(c=>typeof c==='string'&&c.length<=100),'Invalid concept tags');lesson.concepts=l.concepts;
  demand(Array.isArray(l.questions)&&l.questions.length>0&&l.questions.length<=30,'Lesson needs 1–30 questions');
- for(const q of l.questions){demand(q&&typeof q==='object'&&!Array.isArray(q),'Invalid question');demand(['choice','output','blank','order'].includes(q.type),'Unknown question type');demand(Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8,'Question needs 2–8 options');const options=q.options.map(o=>text(o,'option',3000));demand(new Set(options).size===options.length,'Options must be distinct');
+ for(const q of l.questions){demand(q&&typeof q==='object'&&!Array.isArray(q),'Invalid question');demand(['choice','output','blank','order','typed','blocks'].includes(q.type),'Unknown question type');demand(Array.isArray(q.options)&&(q.type==='typed'?q.options.length===1:q.options.length>=2&&q.options.length<=(q.type==='blocks'?12:8)),'Invalid number of options');const options=q.options.map(o=>text(o,'option',3000));demand(new Set(options).size===options.length,'Options must be distinct');
  const item={id:id(q.id,'question ID'),type:q.type,prompt:text(q.prompt,'question'),code:q.code==null?null:text(q.code,'code',10000),options,hint:text(q.hint,'hint'),explanation:text(q.explanation,'explanation')};
- if(q.type==='order'){demand(Array.isArray(q.correctOrder)&&q.correctOrder.length===options.length&&new Set(q.correctOrder).size===options.length&&q.correctOrder.every(i=>Number.isInteger(i)&&i>=0&&i<options.length),'Invalid correctOrder');item.correctOrder=q.correctOrder;}
+ const slots=item.code?.split('___').length-1;
+ if(q.type==='typed') demand(slots===1,'Typed answers need one ___ in the code');
+ if(q.type==='order'||q.type==='blocks'){demand(Array.isArray(q.correctOrder)&&(q.type==='blocks'?slots>=2&&q.correctOrder.length===slots:q.correctOrder.length===options.length)&&new Set(q.correctOrder).size===q.correctOrder.length&&q.correctOrder.every(i=>Number.isInteger(i)&&i>=0&&i<options.length),'Invalid correctOrder');item.correctOrder=q.correctOrder;}
  else {demand(Number.isInteger(q.answer)&&q.answer>=0&&q.answer<options.length,'Invalid answer index');item.answer=q.answer;}
  if(q.optionFeedback!=null){demand(Array.isArray(q.optionFeedback)&&q.optionFeedback.length===options.length,'Feedback must match options');item.optionFeedback=q.optionFeedback.map(f=>text(f,'option feedback'));}
  lesson.questions.push(item);count++;demand(count<=1200,'Campaign exceeds 1200 questions');}
@@ -30,9 +32,25 @@ export function validateCampaign(raw){
  demand(Buffer.byteLength(JSON.stringify(out))<850000,'Campaign exceeds document size limit');return out;
 }
 export const lessonsOf=c=>c.units.flatMap(u=>u.lessons);
-export function publicCampaign(c){return {...c,units:c.units.map(u=>({...u,lessons:u.lessons.map(l=>({...l,questions:l.questions.map(({answer,correctOrder,explanation,optionFeedback,...q})=>q)}))}))};}
-export function grade(q,answer){if(q.type==='order')return Array.isArray(answer)&&answer.length===q.correctOrder.length&&answer.every((v,i)=>v===q.correctOrder[i]);return Number.isInteger(answer)&&answer===q.answer;}
-export function validAnswer(q,a){demand(q.type==='order'?Array.isArray(a)&&a.length===q.options.length&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length):Number.isInteger(a)&&a>=0&&a<q.options.length,'Invalid submitted answer');}
+export function publicQuestion({answer,correctOrder,explanation,optionFeedback,...question}){
+ if(question.type==='typed') question.options=[];
+ return question;
+}
+export function publicCampaign(c){return {...c,units:c.units.map(u=>({...u,lessons:u.lessons.map(l=>({...l,questions:l.questions.map(publicQuestion)}))}))};}
+export function grade(q,answer){
+ if(q.type==='typed') return typeof answer==='string' && answer.trim()===q.options[q.answer];
+ if(q.correctOrder) return Array.isArray(answer)&&answer.length===q.correctOrder.length&&answer.every((v,i)=>v===q.correctOrder[i]);
+ return Number.isInteger(answer)&&answer===q.answer;
+}
+export function validAnswer(q,a,draft=false){
+ if(q.type==='typed') return demand(typeof a==='string'&&a.trim().length>0&&a.length<=3000,'Enter an answer');
+ if(q.correctOrder){
+   demand(Array.isArray(a)&&a.length===q.correctOrder.length,'Invalid number of pieces');
+   const placed=draft&&q.type==='blocks'?a.filter(i=>i!==-1):a;
+   return demand(new Set(placed).size===placed.length&&placed.every(i=>Number.isInteger(i)&&i>=0&&i<q.options.length),'Invalid submitted pieces');
+ }
+ demand(Number.isInteger(a)&&a>=0&&a<q.options.length,'Invalid submitted answer');
+}
 export function weekKey(date=new Date()){const d=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()));d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10);}
 export const dayKey=(date=new Date())=>date.toISOString().slice(0,10);
 export const digest=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');

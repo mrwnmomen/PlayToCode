@@ -19,13 +19,13 @@ These accounts exist only in the emulators. The launcher prints the seeded lobby
 
 ## Features
 
-- Classic campaign: 17 units, 51 lessons, 255 scaffolded interactions with explanations, introductions and hints.
-- Choice, output prediction, option-based blank completion and code ordering.
+- Classic campaign: 17 units, 51 lessons, 278 scaffolded interactions with explanations, introductions and hints.
+- Choice, output prediction, blank completion by selection or typing, code ordering and block puzzles.
 - Server-owned lesson progression, resumable sessions and mistake review.
 - XP, gems, achievements, daily goals, UTC streaks with a purchasable one-day freeze, avatars and themes.
 - Weekly global XP leaderboard with a fresh ranking each Monday UTC.
 - Instructor classes, lobby codes, private drafts, JSON import/export, level/question editing and version-aware publication.
-- In Instructor Studio, select a class, create a weekly campaign, attach a text PDF, TXT or Markdown sheet, then choose **Generate questions from sheet**. Use numbered Exercise, Problem or Task headings. Review each level and any skipped items, save, then publish. Students join through Weekly using the class code.
+- In Instructor Studio, select a class, create a weekly campaign, attach a text PDF, TXT or Markdown sheet, then choose **Create sample levels**. Use numbered Exercise, Problem or Task headings. Review each level and any skipped items, save, then publish. Students join in PlayToCode Cloud → Weekly with the class code or the 10-character weekly code shown after publication. Both enroll the student in the lobby. The weekly code selects the published assignment. Unpublishing or saving a new version retires that weekly code. Existing enrollment remains.
 - Conversion uses local C++ concept templates and simple code questions. Exact matches to the bundled Assignment 6 PDF use its prepared questions. Scans require OCR first. Attachments stay private to the instructor.
 - Lab’s Weekly tab accepts SPARK6 for Assignment 6 or pasted instructor JSON. Switch learners to compare local results by name in memory. The connected Weekly tab uses instructor codes and ranks members by distinct levels completed in the selected published assignment version. Ties share a rank. Review lives in Profile. Use the connected app for live lobbies, saved scores and server grading. Instructor JSON includes answer keys and is for preview only.
 
@@ -47,6 +47,6 @@ Run `flutter analyze`, `flutter test` and `flutter build web --release` from thi
 
 ## Production
 
-A real Firebase project has not been configured or deployed. Follow docs/firebase-setup.md. Production uses explicit client settings and emulator mode disabled. Never deploy the demo configuration or include admin credentials in either client.
+The [Instructor Studio](https://playtocode-b6ae5.web.app) and Firebase API were deployed for 1.0.25+26. Only instructor accounts can sign in to Studio. See docs/firebase-setup.md for a new environment. Production uses explicit client settings and emulator mode disabled. Never deploy the demo configuration or include admin credentials in either client.
 
 The previous local-only app is preserved via `--dart-define=LOCAL_ONLY=true`.

@@ -138,11 +138,12 @@ class _BlockProgramState extends State<BlockProgram> {
                         const SizedBox(width: 10),
                         Expanded(
                             child: Text(
-                                widget
-                                        .question
-                                        .options[
-                                            widget.question.correctOrder[i]]
-                                        .startsWith('for ')
+                                widget.question.correctOrder.isNotEmpty &&
+                                        widget
+                                            .question
+                                            .options[
+                                                widget.question.correctOrder[i]]
+                                            .startsWith('for ')
                                     ? 'Add loop'
                                     : 'Add block',
                                 style: const TextStyle(

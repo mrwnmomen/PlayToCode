@@ -18,3 +18,29 @@ test('public campaigns keep walkthroughs in sync with their code examples',()=>{
   delete lesson.walkthrough;
   assert.doesNotThrow(()=>validateCampaign(input));
 });
+
+test('bundled and server Classic agree, including private typed keys and partial blocks',()=>{
+  const bundle=JSON.parse(readFileSync(new URL('../../assets/content/classic.json',import.meta.url)));
+  assert.deepEqual(raw(),bundle);
+  const c=validateCampaign(bundle);
+  const questions=campaign=>campaign.units.flatMap(u=>u.lessons.flatMap(l=>l.questions));
+  const published=questions(publicCampaign(c));
+  assert.equal(published.length,278);
+  for(const [i,q] of questions(c).entries()){
+    const key=q.type==='typed'?q.options[0]:q.correctOrder??q.answer;
+    validAnswer(q,key);
+    assert(grade(q,key));
+    if(q.type==='typed'){
+      assert.deepEqual(published[i].options,[]);
+      assert(!grade(q,'wrong'));
+      assert(grade(q,' '+key+' '));
+    }
+    if(q.type==='blocks'){
+      const draft=key.with(0,-1);
+      validAnswer(q,draft,true);
+      assert.throws(()=>validAnswer(q,draft));
+      assert.throws(()=>validAnswer(q,key.with(0,key[1])));
+      assert(!grade(q,key.toReversed()));
+    }
+  }
+});

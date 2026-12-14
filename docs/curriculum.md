@@ -4,7 +4,7 @@ This campaign introduces C++ to undergraduate learners who have little or no pro
 
 ## Learning path
 
-There are **17 units, 51 lessons, and 255 exercises**. Each lesson contains a concept list, an explanatory introduction, a worked code example, and five questions with a hint and an answer explanation. Lessons are ordered by prerequisite knowledge.
+There are **17 units, 51 lessons, and 278 exercises**. Each lesson contains a concept list, an explanatory introduction, a worked code example, and five or more questions with a hint and an answer explanation. Lessons are ordered by prerequisite knowledge.
 
 | Unit | Lesson | Learning outcome |
 | --- | --- | --- |
@@ -78,6 +78,8 @@ There are **17 units, 51 lessons, and 255 exercises**. Each lesson contains a co
 | `output` | 96 | Trace the provided code and choose its exact output. |
 | `blank` | 36 | Choose the token or expression that replaces the single `___` placeholder. |
 | `order` | 25 | Arrange supplied code lines to satisfy the explicit prompt. |
+| `typed` | 17 | Type the missing code. The server hides the single key and trims submitted whitespace. |
+| `blocks` | 6 | Fill slots with distinct pieces from a larger set. The key lists one index per slot. |
 
 All answer indexes are zero-based. For choice, output, and blank questions, `answer` identifies the correct item in `options`. For ordering questions, `correctOrder` is a permutation of the indexes in `options`; it lists their intended display order. Ordering questions omit `answer`. Questions without a code snippet omit `code`.
 
@@ -106,7 +108,7 @@ The source is `assets/content/classic.json`. Its root fields are `schemaVersion`
 
 ## Checks
 
-The campaign tests cover all 255 answer keys, incorrect alternatives, ordering permutations, four distinct choices and matching explanations. The app and server copies must remain identical. When editing a question, check its examples and hints alongside the answer and its distractors. A valid answer index alone cannot establish C++ correctness.
+The campaign tests cover all 278 answer keys, incorrect alternatives, ordering permutations, four distinct choices and matching explanations. The app and server copies must remain identical. When editing a question, check its examples and hints alongside the answer and its distractors. A valid answer index alone cannot establish C++ correctness.
 
 ## Review
 

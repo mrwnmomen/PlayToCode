@@ -1,4 +1,3 @@
-import 'package:playtocode/widgets/mistake_notebook.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,53 +38,6 @@ Future<AppState> practiceState({bool order = false}) async {
 }
 
 void main() {
-  testWidgets(
-      'notebook keeps corrected questions and retries without extra lesson XP',
-      (t) async {
-    final s = await practiceState();
-    s.selectChoice(0);
-    expect(s.checkAnswer(), true);
-    expect(s.retryMistake('q'), false);
-    s.nextQuestion();
-    s.selectChoice(1);
-    s.checkAnswer();
-    s.nextQuestion();
-    expect(s.mistakes, isEmpty);
-    final copy = await practiceState();
-    expect(copy.importBackup(s.exportBackup()), true);
-    expect(copy.mistakeHistory, contains('q'));
-    String? picked;
-    await t.pumpWidget(MaterialApp(
-        home: Builder(
-            builder: (context) => Scaffold(
-                body: TextButton(
-                    onPressed: () async {
-                      picked = await Navigator.of(context).push<String>(
-                          MaterialPageRoute(
-                              builder: (_) => MistakeNotebook(state: copy)));
-                    },
-                    child: const Text('Open'))))));
-    await t.tap(find.text('Open'));
-    await t.pumpAndSettle();
-    expect(find.text('Choose the answer'), findsOneWidget);
-    await t.tap(find.text('Answer and explanation'));
-    await t.pumpAndSettle();
-    expect(find.text('The second option is correct.'), findsOneWidget);
-    await t.ensureVisible(find.text('Try this question'));
-    await t.tap(find.text('Try this question'));
-    await t.pumpAndSettle();
-    expect(picked, 'q');
-    expect(copy.retryMistake(picked!), true);
-    copy.selectChoice(1);
-    expect(copy.checkAnswer(), true);
-    expect(copy.nextQuestion()!.xpEarned, 0);
-    expect(copy.xp, 40);
-    copy.resetProgress();
-    expect(copy.mistakeHistory, isEmpty);
-    await copy.flush();
-    await s.flush();
-  });
-
   test('restore a partial compiler draft without losing a placed line',
       () async {
     final state = await practiceState(order: true);

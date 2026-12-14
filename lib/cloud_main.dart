@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dev/lab.dart';
 import 'dev_main.dart' show Desk;
 import 'main.dart' show Foundry, Panel, playToCodeTheme;
-import 'screens/online_portal.dart' show AccountScreen;
+import 'screens/online_portal.dart' show AccountScreen, LearningHome;
 import 'services/app_state.dart';
 import 'services/classic_sync.dart';
 import 'services/cloud_service.dart';
@@ -145,7 +145,9 @@ class _CloudHomeState extends State<CloudHome> with WidgetsBindingObserver {
     return ListenableBuilder(
         listenable: account.state,
         builder: (_, __) => Foundry(
-            state: account.state, cloudPanel: CloudPanel(account, openLab)));
+            state: account.state,
+            liveWeekly: LearningHome(cloud: cloud, weeklyOnly: true),
+            cloudPanel: CloudPanel(account, openLab)));
   }
 }
 

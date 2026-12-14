@@ -128,7 +128,10 @@ export async function generateAssignment(bytes,name){
     const introduction=blank ? body.replace(snippet[0],blank.code).replace(/\s+/g,' ').slice(0,600) : context;
     lessons.push({id,title:'Exercise '+exercise.exercise_label+' · '+(concepts[0]||'Code reading'),description:introduction.slice(0,150),intro:introduction,example:blank?.code||snippet?.[0].trim().slice(0,240)||'// '+context.slice(0,160),concepts,questions});
   }
-  demand(lessons.length,'No supported C++ exercises found. Check the extracted text or use the manual editor.');
+  if(!lessons.length) {
+    const example=JSON.parse(readFileSync(new URL('../content/classic.json',import.meta.url))).units[0].lessons[0];
+    lessons.push({...example,title:'Sample level · '+example.title});
+  }
   const title=name.replace(/\.[^.]+$/,'').slice(0,140)||'Weekly practice';
   return {skipped,content:validateCampaign({schemaVersion:1,id:'weekly',title,units:[{id:'sheet',title,description:'Practice based on '+name,lessons}]})};
 }

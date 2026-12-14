@@ -1,9 +1,217 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PlayToCode Instructor</title><link rel="stylesheet" href="style.css?v=10910"><body><header><strong>PlayToCode</strong><span>Instructor studio</span><button id="signout" hidden>Sign out</button></header><main><p id="notice" role="status"></p><section id="login"><h1>Your class. A little more play.</h1><p>Sign in to create class lobbies, edit weekly questions and publish campaigns.</p><form id="auth"><label>Email<input id="email" type="email" required autocomplete="username"></label><label>Password<input id="password" type="password" required autocomplete="current-password"></label><button>Sign in</button><button type="button" id="reset">Reset password</button></form><details><summary>Connection settings</summary><label>Firebase API key<input id="apiKey"></label><label>Backend URL<input id="apiUrl" placeholder="/api"></label><label><input id="emulator" type="checkbox">Use local Firebase emulators</label><button id="connect">Save connection</button></details></section><section id="studio" hidden><div class="columns"><aside><h2>Classes</h2><form id="newClass"><input id="classTitle" aria-label="New class name" placeholder="Class name" required maxlength="100"><button>Create class</button></form><div id="classes"></div><h2 id="lobby"></h2><button id="deleteClass" hidden>Delete class</button><div id="campaigns"></div><button id="newCampaign" hidden>New weekly campaign</button></aside><article id="editor" hidden><div class="bar"><h1 id="draftTitle">Weekly campaign</h1><span id="status"></span></div><label>Attach original assignment sheet<input id="sourceUpload" type="file" accept=".pdf,.txt,.md,.json"></label><button id="downloadSource">Download original sheet</button><button id="generate" type="button">Generate questions from sheet</button><p>Use a text PDF, TXT or Markdown file with numbered exercises, or an assignment JSON file containing an exercises array. Review the suggested C++ questions and answers before saving and publishing.</p><p id="conversion" role="status"></p><label>Upload prepared assignment JSON<input id="upload" type="file" accept="application/json,.json"></label><p>The file must contain levels and playable questions. Original PDF sheets need conversion into the campaign JSON contract before import.</p><fieldset class="release"><legend>Weekly release</legend>
-<label>Week number<input type="number" min="1" max="52" id="week" placeholder="Optional"></label>
-<label>Release time on this device<input type="datetime-local" id="releaseAt"></label>
-<p id="timing" role="status">Leave the date blank to release immediately when published.</p>
-</fieldset>
-<details id="report"><summary>Class progress and difficult questions</summary>
-<button id="refreshProgress">Refresh progress</button>
-<div id="progress" aria-live="polite"></div></details>
-<div class="bar"><button id="save">Save draft</button><button id="publish">Publish</button><button id="unpublish">Unpublish</button><button id="export">Download JSON</button></div><label>Campaign title<input id="title"></label><label>Unit title for selected level<input id="unitTitle"></label><div class="bar"><select id="lessonSelect" aria-label="Choose level"></select><button id="addLesson">Add level</button><button id="removeLesson">Remove level</button></div><label>Level title<input id="lessonTitle"></label><label>Level description<textarea id="description"></textarea></label><label>Teaching introduction<textarea id="intro"></textarea></label><label>Example code<textarea id="example" class="code"></textarea></label><label>Concepts separated by commas<input id="concepts"></label><div class="bar"><select id="questionSelect" aria-label="Choose question"></select><button id="addQuestion">Add question</button><button id="removeQuestion">Remove question</button></div><label>Interaction<select id="type"><option value="choice">Multiple choice</option><option value="output">Predict output</option><option value="blank">Fill the blank with an option</option><option value="order">Order code blocks</option></select></label><label>Question<textarea id="prompt"></textarea></label><label>Code<textarea id="code" class="code"></textarea></label><div id="options"></div><button id="addOption">Add option</button><label id="answerLabel">Correct option<select id="answer"></select></label><label id="orderLabel" hidden>Correct order using option numbers e.g. 2,1,3,4<input id="correctOrder"></label><label>Hint<textarea id="hint"></textarea></label><label>Explanation<textarea id="explanation"></textarea></label><p id="errors" role="alert"></p><h2>Student preview</h2><div id="preview"></div><details><summary>Advanced campaign JSON</summary><textarea id="json" class="code" rows="20"></textarea><button id="applyJson">Apply JSON edits</button></details></article><section id="empty"><h2>Choose or create a class</h2><p>Share its lobby code with students. Drafts stay private until published.</p></section></div></section></main><script src="public-config.js?v=825887d9efa6"></script><script type="module" src="app.js?v=10910"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>PlayToCode Instructor</title
+  ><link rel="stylesheet" href="style.css?v=102526" />
+  <body>
+    <header>
+      <strong>PlayToCode</strong><span>Instructor Studio</span
+      ><button id="signout" hidden>Sign out</button>
+    </header>
+    <main>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <section id="login">
+        <h1>Instructor sign in</h1>
+        <p>
+          Sign in to create class lobbies, edit weekly questions and publish
+          campaigns.
+        </p>
+        <form id="auth">
+          <label
+            >Email<input
+              id="email"
+              type="email"
+              required
+              autocomplete="username" /></label
+          ><label
+            >Password<input
+              id="password"
+              type="password"
+              required
+              autocomplete="current-password" /></label
+          ><button>Sign in</button
+          ><button type="button" id="reset">Reset password</button>
+        </form>
+        <details>
+          <summary>Connection settings</summary>
+          <label>Firebase API key<input id="apiKey" /></label
+          ><label>Backend URL<input id="apiUrl" placeholder="/api" /></label
+          ><label
+            ><input id="emulator" type="checkbox" />Use local Firebase
+            emulators</label
+          ><button id="connect">Save connection</button>
+        </details>
+      </section>
+      <section id="studio" hidden>
+        <div class="columns">
+          <aside>
+            <h2>Class lobbies</h2>
+            <form id="newClass">
+              <input
+                id="classTitle"
+                aria-label="New class name"
+                placeholder="Class name"
+                required
+                maxlength="100"
+              /><button>Create lobby</button>
+            </form>
+            <div id="classes"></div>
+            <h2 id="lobby"></h2>
+            <button id="deleteClass" hidden>Delete class</button>
+            <div id="campaigns"></div>
+            <button id="newCampaign" hidden>New weekly assignment</button>
+          </aside>
+          <article id="editor" hidden>
+            <div class="bar">
+              <h1 id="draftTitle">Weekly campaign</h1>
+              <span id="status"></span>
+            </div>
+            <section class="sheet">
+              <h2>Assignment sheet</h2>
+              <label
+                >Upload a PDF, TXT, Markdown or exercise JSON file<input
+                  id="sourceUpload"
+                  type="file"
+                  accept=".pdf,.txt,.md,.json" /></label
+              ><button id="downloadSource">Download original sheet</button
+              ><button id="generate" type="button">Create sample levels</button>
+              <p>
+                Sample levels use C++ templates matched to the text. Check each
+                level against your sheet before publishing. Scanned PDFs need
+                selectable text.
+              </p>
+              <p id="conversion" role="status"></p>
+            </section>
+            <details>
+              <summary>Import a prepared campaign</summary>
+              <label
+                >Campaign JSON<input
+                  id="upload"
+                  type="file"
+                  accept="application/json,.json"
+              /></label>
+            </details>
+            <fieldset class="release">
+              <legend>Weekly release</legend>
+              <label
+                >Week number<input
+                  type="number"
+                  min="1"
+                  max="52"
+                  id="week"
+                  placeholder="Optional"
+              /></label>
+              <label
+                >Release time on this device<input
+                  type="datetime-local"
+                  id="releaseAt"
+              /></label>
+              <p id="timing" role="status">
+                Leave the date blank to release immediately when published.
+              </p>
+            </fieldset>
+            <details id="report">
+              <summary>Class progress and difficult questions</summary>
+              <button id="refreshProgress">Refresh progress</button>
+              <div id="progress" aria-live="polite"></div>
+            </details>
+            <div class="bar">
+              <button id="save">Save draft</button
+              ><button id="publish">Publish</button
+              ><button id="unpublish">Unpublish</button
+              ><button id="export">Download JSON</button>
+            </div>
+            <div id="share" hidden>
+              <strong id="shareText"></strong>
+              <button id="copyCode">Copy code</button>
+            </div>
+            <div class="workspace">
+              <section>
+                <h2>Level editor</h2>
+                <label>Campaign title<input id="title" /></label
+                ><label
+                  >Unit title for selected level<input id="unitTitle"
+                /></label>
+                <div class="bar">
+                  <select id="lessonSelect" aria-label="Choose level"></select
+                  ><button id="addLesson">Add level</button
+                  ><button id="removeLesson">Remove level</button>
+                </div>
+                <label>Level title<input id="lessonTitle" /></label
+                ><label
+                  >Level description<textarea
+                    id="description"
+                  ></textarea></label
+                ><label
+                  >Teaching introduction<textarea id="intro"></textarea></label
+                ><label
+                  >Example code<textarea
+                    id="example"
+                    class="code"
+                  ></textarea></label
+                ><label
+                  >Concepts separated by commas<input id="concepts"
+                /></label>
+                <div class="bar">
+                  <select
+                    id="questionSelect"
+                    aria-label="Choose question"
+                  ></select
+                  ><button id="addQuestion">Add question</button
+                  ><button id="duplicate">Duplicate</button
+                  ><button id="moveUp">Move up</button
+                  ><button id="moveDown">Move down</button
+                  ><button id="removeQuestion">Remove question</button>
+                </div>
+                <label
+                  >Question format<select id="type">
+                    <option value="choice">Multiple choice</option>
+                    <option value="output">Predict output</option>
+                    <option value="blank">Fill the blank with an option</option>
+                    <option value="order">Order code blocks</option>
+                    <option value="typed">Type missing code</option>
+                    <option value="blocks">Build a program</option>
+                  </select></label
+                ><label>Question<textarea id="prompt"></textarea></label
+                ><label>Code<textarea id="code" class="code"></textarea></label>
+                <p id="formatHelp"></p>
+                <div id="options"></div>
+                <button id="addOption">Add option</button
+                ><label id="answerLabel"
+                  >Correct option<select id="answer"></select></label
+                ><label id="orderLabel" hidden
+                  >Correct sequence by option number, e.g. 2,1,3<input
+                    id="correctOrder" /></label
+                ><label>Hint<textarea id="hint"></textarea></label
+                ><label
+                  >Explanation<textarea id="explanation"></textarea>
+                </label>
+                <p id="errors" role="alert"></p>
+              </section>
+              <section class="device">
+                <h2>Student preview</h2>
+                <div id="preview"></div>
+              </section>
+            </div>
+            <details>
+              <summary>Advanced campaign JSON</summary>
+              <textarea id="json" class="code" rows="20"></textarea
+              ><button id="applyJson">Apply JSON edits</button>
+            </details>
+          </article>
+          <section id="empty">
+            <h2>Your weekly assignments</h2>
+            <p>
+              Choose a lobby or create one. Then select New weekly assignment to
+              upload your sheet. Drafts stay private until you publish.
+            </p>
+          </section>
+        </div>
+      </section>
+    </main>
+    <script src="public-config.js?v=825887d9efa6"></script>
+    <script type="module" src="app.js?v=102526"></script>
+  </body>
+</html>

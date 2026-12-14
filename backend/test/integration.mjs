@@ -19,8 +19,13 @@ assert.equal((await request(`/classes/${cls.id}/campaigns`,student.token)).lengt
 await request(path,student.token,'GET',null,404);
 await request(path+'/standings',student.token,'GET',null,404);
 await request('/sessions',student.token,'POST',{classId:cls.id,campaignId:'week1',lessonId:campaign.units[0].lessons[0].id},404);
-await request(path+'/publish',teacher.token,'POST',{version:1,published:true,releaseAt:Date.now()-1000});
+const release=await request(path+'/publish',teacher.token,'POST',{version:1,published:true,releaseAt:Date.now()-1000});
+assert.match(release.joinCode,/^[A-F0-9]{10}$/);
+assert.deepEqual(await request('/classes/join',teacher.token,'POST',{code:release.joinCode.toLowerCase()}),{id:cls.id,campaignId:'week1'});
+assert((await request('/classes?view=learner',teacher.token)).some(c=>c.id===cls.id));
+assert(!('answer' in (await request(path+'?view=learner',teacher.token)).content.units[0].lessons[0].questions[0]));
 assert.equal((await request(path,student.token)).week,3);
+await db.doc(`profiles/${teacher.uid}`).update({joined:[]}); // Restore the single-student standings fixture.
 const visible=await request(path,student.token);assert(!('answer' in visible.content.units[0].lessons[0].questions[0]));
 await request(path,outsider.token,'PUT',{version:1,content:campaign},403);
 const lesson=campaign.units[0].lessons[0];const session=await request('/sessions',student.token,'POST',{classId:cls.id,campaignId:'week1',lessonId:lesson.id});assert(session.id);
@@ -70,7 +75,7 @@ assert.equal((await request('/league',student.token)).members.length,0);
 await request('/store/buy',student.token,'POST',{item:'robot'},400);
 await request('/me',student.token,'PUT',{role:'instructor',xp:99999});assert.equal((await request('/me',student.token)).xp,50);assert.equal((await request('/me',student.token)).role,'student');
 await request(path,teacher.token,'PUT',{version:0,content:campaign},409);
-await request(path+'/publish',teacher.token,'POST',{version:1,published:false});await request('/sessions',student.token,'POST',{classId:cls.id,campaignId:'week1',lessonId:lesson.id},404);
+await request(path+'/publish',teacher.token,'POST',{version:1,published:false});await request('/classes/join',outsider.token,'POST',{code:release.joinCode},404);await request('/sessions',student.token,'POST',{classId:cls.id,campaignId:'week1',lessonId:lesson.id},404);
 
 const fileContent=Buffer.from('Practice assignment: write a Rectangle class.').toString('base64');
 await request(path+'/source',teacher.token,'POST',{name:'assignment.txt',base64:fileContent});

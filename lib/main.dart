@@ -1,4 +1,3 @@
-import 'widgets/mistake_notebook.dart';
 import 'package:playtocode/widgets/streak_flame.dart';
 import 'widgets/current_lesson_jump.dart';
 import 'widgets/practice_topics.dart';
@@ -402,8 +401,9 @@ class _WelcomeState extends State<Welcome> {
 
 class Foundry extends StatefulWidget {
   final AppState state;
-  final Widget? cloudPanel;
-  const Foundry({super.key, required this.state, this.cloudPanel});
+  final Widget? cloudPanel, liveWeekly;
+  const Foundry(
+      {super.key, required this.state, this.cloudPanel, this.liveWeekly});
   @override
   State<Foundry> createState() => _FoundryState();
 }
@@ -572,8 +572,10 @@ class _FoundryState extends State<Foundry> {
                           listenable: s,
                           builder: (body, _) => switch (tab) {
                                 0 => map(body),
-                                1 =>
-                                  weekly == null ? onboarding(body) : map(body),
+                                1 => widget.liveWeekly ??
+                                    (weekly == null
+                                        ? onboarding(body)
+                                        : map(body)),
                                 2 => quests(body),
                                 _ => profile(body)
                               }))))),
@@ -817,33 +819,6 @@ class _FoundryState extends State<Foundry> {
                       child: const Text('Start review →'))
                 ])),
             const SizedBox(height: 24),
-            if (s.mistakeHistory.isNotEmpty) ...[
-              Panel(
-                  child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.auto_stories_rounded,
-                          color: menuAccent, size: 32),
-                      title: const Text('Mistake notebook',
-                          style: TextStyle(fontFamily: 'Lilita', fontSize: 21)),
-                      subtitle: Text(
-                          '${s.mistakes.length} to revisit · ${s.mistakeHistory.difference(s.mistakes).length} corrected'),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () async {
-                        final id = await Navigator.of(c).push<String>(
-                            MaterialPageRoute(
-                                builder: (_) => MistakeNotebook(state: s)));
-                        if (!c.mounted || id == null) return;
-                        if (s.session != null) {
-                          await handleActiveSession(s);
-                          return;
-                        }
-                        if (s.retryMistake(id)) {
-                          await Navigator.of(c).push(MaterialPageRoute(
-                              builder: (_) => LessonScreen(state: s)));
-                        }
-                      })),
-              const SizedBox(height: 24),
-            ],
             if (s.canReview) ...[
               caption('PRACTICE BY TOPIC'),
               const SizedBox(height: 10),
@@ -1090,7 +1065,7 @@ class _FoundryState extends State<Foundry> {
                     ),
                     (
                       'How can I practice a topic?',
-                      'Open Classic review or Weekly review above. Pick a topic to revisit missed questions first. Review keeps your original score and earns no extra XP.'
+                      'Open review above. Pick a topic to revisit missed questions first. Review keeps your original score and earns no extra XP.'
                     ),
                     (
                       'How do I reduce motion?',
@@ -1119,7 +1094,7 @@ class _FoundryState extends State<Foundry> {
                               ? 'Temporary preview'
                               : 'Your progress stays with you'),
                       subtitle: Text(widget.cloudPanel != null
-                          ? "Classic progress and settings sync to your account. Weekly previews and Lab changes stay separate. Restoring or resetting replaces your Classic progress."
+                          ? "Classic progress and settings sync to your account. Weekly progress is tracked by class. Lab changes stay separate. Restoring or resetting replaces your Classic progress."
                           : s.temporary
                               ? 'Lab practice lasts for this session. Back up Classic progress before closing the app.'
                               : 'Saved on this device. Closing the app keeps completed lessons and your current practice session. Clearing browser/app data removes this progress.')),

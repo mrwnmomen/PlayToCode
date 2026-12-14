@@ -260,6 +260,18 @@
               "hint": "Output follows the order of the statements.",
               "explanation": "Start and Go each include a newline. Done is printed last on its own line.",
               "id": "u1-l2-q5"
+            },
+            {
+              "id": "u1-l2-typed",
+              "type": "typed",
+              "prompt": "Type the name of the standard output stream.",
+              "code": "std::___ << \"Hello\";",
+              "options": [
+                "cout"
+              ],
+              "answer": 0,
+              "hint": "The c stands for character.",
+              "explanation": "std::cout sends text to standard output."
             }
           ],
           "walkthrough": [
@@ -544,6 +556,18 @@
               "hint": "Declare before updating; print after updating.",
               "explanation": "The declaration creates tickets with value 2. Assignment changes it to 5, which is then printed.",
               "id": "u2-l1-q5"
+            },
+            {
+              "id": "u2-l1-typed",
+              "type": "typed",
+              "prompt": "Which keyword declares a whole number of type int?",
+              "code": "___ coins = 8;",
+              "options": [
+                "int"
+              ],
+              "answer": 0,
+              "hint": "Use the short name for integer.",
+              "explanation": "int stores a whole number."
             }
           ],
           "walkthrough": [
@@ -820,6 +844,26 @@
               "hint": "The required sequence is initialize, multiply, subtract, print.",
               "explanation": "The values are 3, then 6, then 5. Printing last displays 5.",
               "id": "u2-l3-q5"
+            },
+            {
+              "id": "u2-l3-blocks",
+              "type": "blocks",
+              "prompt": "Start with 12 coins. Buy two tickets at 3 coins each, then print the 6 coins left.",
+              "code": "___\nint price = 3;\n___\n___",
+              "options": [
+                "int coins = 6;",
+                "int coins = 12;",
+                "coins -= 2 * price;",
+                "std::cout << coins;",
+                "coins += 2 * price;"
+              ],
+              "correctOrder": [
+                1,
+                2,
+                3
+              ],
+              "hint": "Declare the balance before spending it.",
+              "explanation": "Subtract the cost of both tickets before displaying the balance."
             }
           ],
           "walkthrough": [
@@ -973,6 +1017,18 @@
                 "This tests for values outside the range.",
                 "Strict comparisons leave out both endpoints."
               ]
+            },
+            {
+              "id": "u3-l1-typed",
+              "type": "typed",
+              "prompt": "Test whether lives is equal to zero. Type only the operator.",
+              "code": "bool over = lives ___ 0;",
+              "options": [
+                "=="
+              ],
+              "answer": 0,
+              "hint": "One equals sign assigns.",
+              "explanation": "Two equals signs compare the operands."
             }
           ],
           "walkthrough": [
@@ -1394,6 +1450,18 @@
                 "Pressing Enter does not increase the value.",
                 "Enter marks the end of the input line."
               ]
+            },
+            {
+              "id": "input-l1-typed",
+              "type": "typed",
+              "prompt": "Name the standard input stream that reads the age.",
+              "code": "int age;\nstd::___ >> age;",
+              "options": [
+                "cin"
+              ],
+              "answer": 0,
+              "hint": "It ends in “in”.",
+              "explanation": "std::cin reads input. The extraction operator sends the number into age."
             }
           ],
           "walkthrough": [
@@ -1984,6 +2052,18 @@
                 "The values 0, 1, 2, and 3 all satisfy i <= 3, so four stars are printed.",
                 "Zero passes the initial test."
               ]
+            },
+            {
+              "id": "u4-l2-typed",
+              "type": "typed",
+              "prompt": "Type the smallest whole number that makes this loop print five stars.",
+              "code": "for (int i = 0; i < ___; ++i) {\n  std::cout << \"*\";\n}",
+              "options": [
+                "5"
+              ],
+              "answer": 0,
+              "hint": "The loop starts at zero.",
+              "explanation": "The values 0 through 4 produce five iterations."
             }
           ],
           "walkthrough": [
@@ -2136,6 +2216,28 @@
               "hint": "Initialize outside the loop, add inside it, and print afterward.",
               "explanation": "The accumulator survives all iterations and reaches 6. Printing after the closing brace displays the final sum once.",
               "id": "u4-l3-q5"
+            },
+            {
+              "id": "u4-l3-blocks",
+              "type": "blocks",
+              "prompt": "Add the integers 1 through 4 in a loop. Print the final total just once.",
+              "code": "___\n___ {\n  ___\n}\n___",
+              "options": [
+                "std::cout << sum;",
+                "int sum = 0;",
+                "for (int i=1; i<4; ++i)",
+                "sum += i;",
+                "sum = i;",
+                "for (int i=1; i<=4; ++i)"
+              ],
+              "correctOrder": [
+                1,
+                5,
+                3,
+                0
+              ],
+              "hint": "Include 4. Accumulate inside the loop.",
+              "explanation": "The running total changes to 1, 3, 6 and 10. Printing after the loop gives a single result."
             }
           ],
           "walkthrough": [
@@ -2565,6 +2667,44 @@
                 "A text string is unnecessary for two truth values.",
                 "bool is the appropriate return type for a true/false result."
               ]
+            },
+            {
+              "id": "u5-l3-typed",
+              "type": "typed",
+              "prompt": "Type the keyword that sends the result back to the caller.",
+              "code": "int square(int n) {\n  ___ n * n;\n}",
+              "options": [
+                "return"
+              ],
+              "answer": 0,
+              "hint": "The caller needs the result.",
+              "explanation": "return ends the function and passes the calculated value back."
+            },
+            {
+              "id": "u5-l3-blocks",
+              "type": "blocks",
+              "prompt": "Build a function that counts seats in 3 rows with 4 seats each. Loop over rows first, then columns.",
+              "code": "___ {\n  ___\n  ___ {\n    ___ {\n      ___\n    }\n  }\n  ___\n}",
+              "options": [
+                "for (int r=0; r<3; ++r)",
+                "++count;",
+                "return 0;",
+                "return count;",
+                "count += 4;",
+                "int count = 0;",
+                "int seats()",
+                "for (int c=0; c<4; ++c)"
+              ],
+              "correctOrder": [
+                6,
+                5,
+                0,
+                7,
+                1,
+                3
+              ],
+              "hint": "Start the counter once. Each visit to a seat adds one.",
+              "explanation": "The inner loop runs four times for each of three rows. Return 12 after both loops finish."
             }
           ],
           "walkthrough": [
@@ -2714,6 +2854,18 @@
               "hint": "Create the array before accessing it, and update before printing.",
               "explanation": "The declaration creates two elements. Index 1 is changed to 5 and then printed.",
               "id": "u6-l1-q5"
+            },
+            {
+              "id": "u6-l1-typed",
+              "type": "typed",
+              "prompt": "Type the index of the last element.",
+              "code": "int ids[] = {7, 9, 2, 4};\nstd::cout << ids[___];",
+              "options": [
+                "3"
+              ],
+              "answer": 0,
+              "hint": "The first index is zero.",
+              "explanation": "The fourth element is at index 3."
             }
           ],
           "walkthrough": [
@@ -2850,6 +3002,30 @@
                 "The elements become 2, 3, and 4. cout adds no spaces between them, so the output is 234.",
                 "Each value increases by one rather than doubling."
               ]
+            },
+            {
+              "id": "u6-l2-blocks",
+              "type": "blocks",
+              "prompt": "Build a function that doubles each of three prices before adding it to the total.",
+              "code": "___ {\n  ___\n  ___ {\n    ___\n  }\n  ___\n}",
+              "options": [
+                "sum += 2 * prices[i];",
+                "for (int i=1; i<3; ++i)",
+                "int cost(int prices[])",
+                "int sum = 0;",
+                "return sum;",
+                "sum += prices[0];",
+                "for (int i=0; i<3; ++i)"
+              ],
+              "correctOrder": [
+                2,
+                3,
+                6,
+                0,
+                4
+              ],
+              "hint": "Start at index zero and visit all three elements.",
+              "explanation": "Multiply each element by two and accumulate the result. Index 3 would be outside the array."
             }
           ],
           "walkthrough": [
@@ -3144,6 +3320,18 @@
                 "The container type must come first.",
                 "This specifies text as the element type."
               ]
+            },
+            {
+              "id": "u7-l1-typed",
+              "type": "typed",
+              "prompt": "Type the method name that appends one value.",
+              "code": "std::vector<int> scores;\nscores.___(12);",
+              "options": [
+                "push_back"
+              ],
+              "answer": 0,
+              "hint": "Think of pushing a value onto the back.",
+              "explanation": "push_back adds an element after the existing values."
             }
           ],
           "source": {
@@ -3586,6 +3774,18 @@
                 "An ordinary int variable receives an independent copy.",
                 "This stores an address."
               ]
+            },
+            {
+              "id": "u8-l1-typed",
+              "type": "typed",
+              "prompt": "Which symbol makes alias a reference?",
+              "code": "int score = 3;\nint___ alias = score;",
+              "options": [
+                "&"
+              ],
+              "answer": 0,
+              "hint": "Use the ampersand.",
+              "explanation": "int& makes alias refer to the original integer."
             }
           ],
           "source": {
@@ -4173,6 +4373,18 @@
                 "Public is an access label followed by a colon.",
                 "Private cannot appear between the return type and method name."
               ]
+            },
+            {
+              "id": "u9-l2-typed",
+              "type": "typed",
+              "prompt": "Type the access label that limits direct access to the class and its friends.",
+              "code": "class Player {\n___:\n  int points;\n};",
+              "options": [
+                "private"
+              ],
+              "answer": 0,
+              "hint": "This is the default for a class.",
+              "explanation": "private restricts access to members and friends."
             }
           ],
           "source": {
@@ -4615,6 +4827,18 @@
                 "A vector is a collection.",
                 "A double is a floating-point type."
               ]
+            },
+            {
+              "id": "u10-l2-typed",
+              "type": "typed",
+              "prompt": "Type the keyword that exits the switch after this case.",
+              "code": "switch (mode) {\n  case 1: start(); ___;\n  default: stop();\n}",
+              "options": [
+                "break"
+              ],
+              "answer": 0,
+              "hint": "Avoid falling through.",
+              "explanation": "break exits the switch without continuing to the default case."
             }
           ],
           "source": {
@@ -4915,6 +5139,18 @@
               ],
               "hint": "Find the declarations first. Check that each name exists before it is used.",
               "explanation": "Ada goes into name and 7 goes into points."
+            },
+            {
+              "id": "classic-12-1-typed",
+              "type": "typed",
+              "prompt": "Type the member name that prints 12.",
+              "code": "struct Player { int points; };\nPlayer p{12};\nstd::cout << p.___;",
+              "options": [
+                "points"
+              ],
+              "answer": 0,
+              "hint": "Look inside the struct.",
+              "explanation": "The dot selects the points field."
             }
           ],
           "walkthrough": [
@@ -5331,6 +5567,18 @@
               ],
               "hint": "Find the declarations first. Check that each name exists before it is used.",
               "explanation": "Ascending order gives 2, 5, 8. The first value is the smallest."
+            },
+            {
+              "id": "classic-13-1-typed",
+              "type": "typed",
+              "prompt": "Name the standard algorithm that puts these scores in ascending order.",
+              "code": "std::___(scores.begin(), scores.end());",
+              "options": [
+                "sort"
+              ],
+              "answer": 0,
+              "hint": "It has four letters.",
+              "explanation": "std::sort orders the entire half-open range."
             }
           ],
           "walkthrough": [
@@ -5463,6 +5711,30 @@
               ],
               "hint": "Find the declarations first. Check that each name exists before it is used.",
               "explanation": "Both 5 and 7 meet the inclusive cutoff."
+            },
+            {
+              "id": "classic-13-2-blocks",
+              "type": "blocks",
+              "prompt": "Count passing marks in a vector. A mark of 50 passes.",
+              "code": "int passes(const std::vector<int>& marks) {\n  ___\n  ___ {\n    ___ {\n      ___\n    }\n  }\n  ___\n}",
+              "options": [
+                "for (int mark : marks)",
+                "++passed;",
+                "if (mark > 50)",
+                "int passed = 0;",
+                "if (mark >= 50)",
+                "return passed;",
+                "passed += mark;"
+              ],
+              "correctOrder": [
+                3,
+                0,
+                4,
+                1,
+                5
+              ],
+              "hint": "Count marks, not their sum.",
+              "explanation": "The comparison includes exactly 50. Increment once for each passing mark."
             }
           ],
           "walkthrough": [
@@ -5869,6 +6141,18 @@
               ],
               "hint": "Find the declarations first. Check that each name exists before it is used.",
               "explanation": "The newline separates A and B. The last line counts even without a final newline."
+            },
+            {
+              "id": "classic-14-2-typed",
+              "type": "typed",
+              "prompt": "Type the function name that reads a complete line.",
+              "code": "std::string line;\nstd::___(file, line);",
+              "options": [
+                "getline"
+              ],
+              "answer": 0,
+              "hint": "It keeps spaces inside the line.",
+              "explanation": "std::getline reads until the newline delimiter."
             }
           ],
           "walkthrough": [
@@ -6152,6 +6436,18 @@
                 "The original empty optional uses 8.",
                 "Storing one would print one."
               ]
+            },
+            {
+              "id": "classic-15-1-typed",
+              "type": "typed",
+              "prompt": "Name the optional method that supplies zero if the score is absent.",
+              "code": "std::optional<int> score;\nint shown = score.___(0);",
+              "options": [
+                "value_or"
+              ],
+              "answer": 0,
+              "hint": "It means value or fallback.",
+              "explanation": "value_or returns the stored value when present and otherwise returns the supplied fallback."
             }
           ],
           "walkthrough": [
@@ -6698,6 +6994,18 @@
               ],
               "hint": "Find the declarations first. Check that each name exists before it is used.",
               "explanation": "An integer argument selects an integer version. Adding 4 to itself gives 8."
+            },
+            {
+              "id": "classic-16-2-typed",
+              "type": "typed",
+              "prompt": "Type the keyword that starts this function template.",
+              "code": "___ <class T>\nT twice(T x) { return x + x; }",
+              "options": [
+                "template"
+              ],
+              "answer": 0,
+              "hint": "This function works with many types.",
+              "explanation": "template introduces the parameter list for generic code."
             }
           ],
           "walkthrough": [
@@ -7114,6 +7422,18 @@
               ],
               "hint": "Find the declarations first. Check that each name exists before it is used.",
               "explanation": "One correct answer out of two gives 50 percent."
+            },
+            {
+              "id": "classic-17-2-typed",
+              "type": "typed",
+              "prompt": "Type the denominator needed to turn correct answers into a percentage.",
+              "code": "double percent(int correct, int total) {\n  if (total == 0) return 0;\n  return 100.0 * correct / ___;\n}",
+              "options": [
+                "total"
+              ],
+              "answer": 0,
+              "hint": "Divide by the number of questions.",
+              "explanation": "The percentage is the correct count divided by the total, times 100."
             }
           ],
           "walkthrough": [
@@ -7251,6 +7571,34 @@
               ],
               "hint": "Find the declarations first. Check that each name exists before it is used.",
               "explanation": "Discard 8 first. Two hits across four attempts give 50%."
+            },
+            {
+              "id": "classic-17-3-blocks",
+              "type": "blocks",
+              "prompt": "Build a function to score two rounds of three answers. Visit rounds first. Each true answer earns 5 points.",
+              "code": "___ {\n  ___\n  ___ {\n    ___ {\n      ___ {\n        ___\n      }\n    }\n  }\n  ___\n}",
+              "options": [
+                "points = 5;",
+                "if (ok[r][q])",
+                "points += 5;",
+                "for (int q=0; q<3; ++q)",
+                "if (!ok[r][q])",
+                "for (int r=0; r<2; ++r)",
+                "int score(bool ok[][3])",
+                "return points;",
+                "int points = 0;"
+              ],
+              "correctOrder": [
+                6,
+                8,
+                5,
+                3,
+                1,
+                2,
+                7
+              ],
+              "hint": "Test each answer inside the two loops. Return after the last round.",
+              "explanation": "Use the round and question indices to visit all six answers. The maximum is 30 points."
             }
           ],
           "walkthrough": [

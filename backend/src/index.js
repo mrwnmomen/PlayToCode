@@ -7,7 +7,7 @@ import {getAuth} from 'firebase-admin/auth';
 import {getFirestore,FieldValue} from 'firebase-admin/firestore';
 import {getStorage} from 'firebase-admin/storage';
 import {onRequest} from 'firebase-functions/v2/https';
-import {Problem,demand,text,validateCampaign,publicCampaign,lessonsOf,grade,validAnswer,weekKey,dayKey,digest,storeItems,reward,emptyProfile,streak} from './domain.js';
+import {Problem,demand,text,validateCampaign,publicQuestion,publicCampaign,lessonsOf,grade,validAnswer,weekKey,dayKey,digest,storeItems,reward,emptyProfile,streak} from './domain.js';
 initializeApp();const db=getFirestore();
 const assignmentBucket=()=>getStorage().bucket(process.env.ASSIGNMENT_BUCKET||`${process.env.GCLOUD_PROJECT}.appspot.com`);const app=express();app.disable('x-powered-by');
 const allowed=(process.env.ALLOWED_ORIGINS||'http://localhost:8082,http://127.0.0.1:8082,http://localhost:5055,http://127.0.0.1:5055').split(',');
@@ -63,20 +63,28 @@ const p=await profile(req.user.uid);for(const key of ['avatar','theme'])if(req.b
   }
 });}return profile(req.user.uid);});
 route('post','/store/buy',async req=>{const item=storeItems[req.body.item];demand(item,'Unknown reward');return db.runTransaction(async tx=>{const ref=profileRef(req.user.uid),s=await tx.get(ref),p=s.data();demand(p,'Account missing',409);demand(p.gems>=item.cost,'Not enough gems');demand(req.body.item==='freeze'||!p.inventory.includes(req.body.item),'Already owned');p.gems-=item.cost;p.inventory.push(req.body.item);tx.set(ref,p);return p;});});
-route('get','/classes',async req=>{const p=await profile(req.user.uid);const docs=p.role==='instructor'?(await db.collection('classes').where('owner','==',req.user.uid).get()).docs:await Promise.all(p.joined.map(id=>db.doc(`classes/${id}`).get()));return docs.filter(d=>d.exists).map(d=>({id:d.id,title:d.data().title,...(p.role==='instructor'?{code:d.data().code}:{} )}));});
+route('get','/classes',async req=>{const p=await profile(req.user.uid);const teaching=p.role==='instructor'&&req.query.view!=='learner';const docs=teaching?(await db.collection('classes').where('owner','==',req.user.uid).get()).docs:await Promise.all(p.joined.map(id=>db.doc(`classes/${id}`).get()));return docs.filter(d=>d.exists).map(d=>({id:d.id,title:d.data().title,...(teaching?{code:d.data().code}:{} )}));});
 route('post','/classes',async req=>{await instructor(req);const id=randomUUID();for(let n=0;n<5;n++){const code=randomBytes(5).toString('hex').toUpperCase();try{await db.runTransaction(async tx=>{const codeRef=db.doc(`codes/${code}`);demand(!(await tx.get(codeRef)).exists,'Code collision',409);tx.create(codeRef,{classId:id});tx.create(db.doc(`classes/${id}`),{owner:req.user.uid,title:text(req.body.title,'class title',100),code,createdAt:Date.now()});});return {id,code,title:req.body.title};}catch(e){if(e.message!=='Code collision')throw e;}}throw new Problem(503,'Please try creating the class again');});
-route('post','/classes/join',async req=>{const code=text(req.body.code,'lobby code',20).toUpperCase();const s=await db.doc(`codes/${code}`).get();demand(s.exists,'Lobby code not found',404);const id=s.data().classId;await profileRef(req.user.uid).update({joined:FieldValue.arrayUnion(id)});return {id};});
-route('delete','/classes/:classId',async req=>{const ref=await owner(req);const c=(await ref.get()).data();await assignmentBucket().deleteFiles({prefix:`assignments/${req.params.classId}/`});await db.doc(`codes/${c.code}`).delete();await db.recursiveDelete(ref);return {ok:true};});
-route('post','/classes/:classId/campaigns/:campaignId/source',async req=>{await owner(req);const name=text(req.body.name,'filename',180);demand(/\.(pdf|txt|md|json)$/i.test(name),'Upload a PDF, text, Markdown or exercise JSON assignment');demand(typeof req.body.base64==='string'&&req.body.base64.length<11000000,'Assignment exceeds 8 MB');const bytes=Buffer.from(req.body.base64,'base64');demand(bytes.length>0&&bytes.length<=8*1024*1024,'Assignment exceeds 8 MB');if(name.toLowerCase().endsWith('.pdf'))demand(bytes.subarray(0,5).toString()==='%PDF-','Invalid PDF');const sourceRef=db.doc(`classes/${req.params.classId}/sources/${req.params.campaignId}`);const previous=await sourceRef.get();const path=`assignments/${req.params.classId}/${req.params.campaignId}/${randomUUID()}`;const bucket=getStorage().bucket(process.env.ASSIGNMENT_BUCKET||`${process.env.GCLOUD_PROJECT}.appspot.com`);await bucket.file(path).save(bytes,{contentType:name.toLowerCase().endsWith('.pdf')?'application/pdf':'text/plain',resumable:false,metadata:{metadata:{originalName:name}}});await sourceRef.set({path,name,bytes:bytes.length,uploadedAt:Date.now()});if(previous.exists)await bucket.file(previous.data().path).delete({ignoreNotFound:true});return {name,bytes:bytes.length};});
+route('post','/classes/join',async req=>{const code=text(req.body.code,'lobby code',20).toUpperCase();demand(/^[A-F0-9]{10}$/.test(code),'Enter the 10-character lobby code');const s=await db.doc(`codes/${code}`).get();demand(s.exists,'Lobby code not found',404);const {classId:id,campaignId}=s.data();
+ if(campaignId){
+   const sheet=await db.doc(`classes/${id}/campaigns/${campaignId}`).get();
+   demand(released(sheet.data())&&sheet.data().joinCode===code,'This assignment is not available yet.',404);
+ }
+ await profileRef(req.user.uid).update({joined:FieldValue.arrayUnion(id)});
+ return {id,...(campaignId?{campaignId}:{})};});
+route('delete','/classes/:classId',async req=>{const ref=await owner(req);const c=(await ref.get()).data();await assignmentBucket().deleteFiles({prefix:`assignments/${req.params.classId}/`});const codes=await db.collection('codes').where('classId','==',ref.id).get();
+ await Promise.all(codes.docs.map(d=>d.ref.delete()));await db.recursiveDelete(ref);return {ok:true};});
+route('post','/classes/:classId/campaigns/:campaignId/source',async req=>{await owner(req);const name=text(req.body.name,'filename',180);demand(/\.(pdf|txt|md|json)$/i.test(name),'Upload a PDF, text, Markdown or exercise JSON assignment');demand(typeof req.body.base64==='string'&&req.body.base64.length<=11184812,'Assignment exceeds 8 MB');const bytes=Buffer.from(req.body.base64,'base64');demand(bytes.length>0&&bytes.length<=8*1024*1024,'Assignment exceeds 8 MB');if(name.toLowerCase().endsWith('.pdf'))demand(bytes.subarray(0,5).toString()==='%PDF-','Invalid PDF');const sourceRef=db.doc(`classes/${req.params.classId}/sources/${req.params.campaignId}`);const previous=await sourceRef.get();const path=`assignments/${req.params.classId}/${req.params.campaignId}/${randomUUID()}`;const bucket=assignmentBucket();await bucket.file(path).save(bytes,{contentType:name.toLowerCase().endsWith('.pdf')?'application/pdf':'text/plain',resumable:false,metadata:{metadata:{originalName:name}}});await sourceRef.set({path,name,bytes:bytes.length,uploadedAt:Date.now()});if(previous.exists)await bucket.file(previous.data().path).delete({ignoreNotFound:true});return {name,bytes:bytes.length};});
 route('post','/classes/:classId/campaigns/:campaignId/generate',async req=>{
   await owner(req);
   const source=await db.doc(`classes/${req.params.classId}/sources/${req.params.campaignId}`).get();
   demand(source.exists,'Attach an assignment sheet first.',404);
   const {path,name}=source.data();
   const [bytes]=await assignmentBucket().file(path).download();
-  return generateAssignment(bytes,name);
+  const draft=await generateAssignment(bytes,name);
+  return {...draft,generator:'template',sample:draft.content.units[0].lessons[0].title.startsWith('Sample level ·')};
 });
-route('get','/classes/:classId/campaigns/:campaignId/source',async req=>{await owner(req);const s=await db.doc(`classes/${req.params.classId}/sources/${req.params.campaignId}`).get();demand(s.exists,'No source uploaded',404);const bucket=getStorage().bucket(process.env.ASSIGNMENT_BUCKET||`${process.env.GCLOUD_PROJECT}.appspot.com`);const [bytes]=await bucket.file(s.data().path).download();return {name:s.data().name,base64:bytes.toString('base64')};});
+route('get','/classes/:classId/campaigns/:campaignId/source',async req=>{await owner(req);const s=await db.doc(`classes/${req.params.classId}/sources/${req.params.campaignId}`).get();demand(s.exists,'No source uploaded',404);const bucket=assignmentBucket();const [bytes]=await bucket.file(s.data().path).download();return {name:s.data().name,base64:bytes.toString('base64')};});
 function released(sheet) {
   return !!sheet?.published && (sheet.releaseAt ?? 0) <= Date.now();
 }
@@ -86,13 +94,23 @@ function schedule(body) {
   demand(releaseAt===null || (Number.isSafeInteger(releaseAt) && releaseAt>0 && releaseAt<=8640000000000000),'Invalid release date');
   return {week,releaseAt};
 }
-route('get','/classes/:classId/campaigns',async req=>{const p=await profile(req.user.uid),c=await db.doc(`classes/${req.params.classId}`).get();demand(c.exists&&(p.joined.includes(c.id)||c.data().owner===req.user.uid),'Join this class first',403);const own=c.data().owner===req.user.uid;const docs=(await db.collection(`classes/${c.id}/campaigns`).get()).docs;return docs.filter(d=>own||released(d.data())).map(d=>({id:d.id,title:d.data().content.title,published:d.data().published,week:d.data().week??null,releaseAt:d.data().releaseAt??null,version:d.data().version,publishedAt:d.data().publishedAt||d.data().updatedAt||0})).sort((a,b)=>(a.releaseAt??a.publishedAt)-(b.releaseAt??b.publishedAt));});
-route('get','/classes/:classId/campaigns/:campaignId',async req=>{const p=await profile(req.user.uid),c=await db.doc(`classes/${req.params.classId}`).get(),s=await db.doc(`classes/${req.params.classId}/campaigns/${req.params.campaignId}`).get();const own=c.exists&&c.data().owner===req.user.uid;demand(s.exists&&(own||(p.joined.includes(req.params.classId)&&released(s.data()))),'Campaign unavailable',404);return own?s.data():{...s.data(),content:publicCampaign(s.data().content)};});
-route('put','/classes/:classId/campaigns/:campaignId',async req=>{await owner(req);const content=validateCampaign(req.body.content);const ref=db.doc(`classes/${req.params.classId}/campaigns/${req.params.campaignId}`);return db.runTransaction(async tx=>{const s=await tx.get(ref);const version=s.exists?s.data().version:0;demand(req.body.version===version,'Someone changed this draft. Reload before saving.',409);const value={content,...schedule(req.body),version:version+1,published:false,updatedAt:Date.now()};tx.set(ref,value);return value;});});
+route('get','/classes/:classId/campaigns',async req=>{const p=await profile(req.user.uid),c=await db.doc(`classes/${req.params.classId}`).get();demand(c.exists&&(p.joined.includes(c.id)||c.data().owner===req.user.uid),'Join this class first',403);const own=c.data().owner===req.user.uid&&req.query.view!=='learner';const docs=(await db.collection(`classes/${c.id}/campaigns`).get()).docs;return docs.filter(d=>own||released(d.data())).map(d=>({id:d.id,title:d.data().content.title,published:d.data().published,week:d.data().week??null,releaseAt:d.data().releaseAt??null,version:d.data().version,publishedAt:d.data().publishedAt||d.data().updatedAt||0})).sort((a,b)=>(a.releaseAt??a.publishedAt)-(b.releaseAt??b.publishedAt));});
+route('get','/classes/:classId/campaigns/:campaignId',async req=>{const p=await profile(req.user.uid),c=await db.doc(`classes/${req.params.classId}`).get(),s=await db.doc(`classes/${req.params.classId}/campaigns/${req.params.campaignId}`).get();const own=c.exists&&c.data().owner===req.user.uid&&req.query.view!=='learner';demand(s.exists&&(own||(p.joined.includes(req.params.classId)&&released(s.data()))),'Campaign unavailable',404);return own?s.data():{...s.data(),content:publicCampaign(s.data().content)};});
+route('put','/classes/:classId/campaigns/:campaignId',async req=>{await owner(req);const content=validateCampaign(req.body.content);const ref=db.doc(`classes/${req.params.classId}/campaigns/${req.params.campaignId}`);return db.runTransaction(async tx=>{const s=await tx.get(ref);const version=s.exists?s.data().version:0;demand(req.body.version===version,'Someone changed this draft. Reload before saving.',409);const value={content,...schedule(req.body),version:version+1,published:false,updatedAt:Date.now()};if(s.data()?.joinCode) tx.delete(db.doc('codes/'+s.data().joinCode));
+ tx.set(ref,value);return value;});});
 route('post','/classes/:classId/campaigns/:campaignId/publish',async req=>{await owner(req);const ref=db.doc(`classes/${req.params.classId}/campaigns/${req.params.campaignId}`);return db.runTransaction(async tx=>{const s=await tx.get(ref);demand(s.exists,'Save the draft first',404);demand(req.body.version===s.data().version,'Draft changed. Review the current version.',409);validateCampaign(s.data().content);demand(typeof req.body.published==='boolean','Choose a publication state');
 const update={published:req.body.published,publishedAt:Date.now(),...schedule({...s.data(),...req.body})};
-tx.update(ref,update);return update;});});
-route('delete','/classes/:classId/campaigns/:campaignId',async req=>{await owner(req);await assignmentBucket().deleteFiles({prefix:`assignments/${req.params.classId}/${req.params.campaignId}/`});await db.doc(`classes/${req.params.classId}/sources/${req.params.campaignId}`).delete();await db.doc(`classes/${req.params.classId}/campaigns/${req.params.campaignId}`).delete();return {ok:true};});
+const previous=s.data().joinCode;
+ if(update.published){
+   update.joinCode=previous||randomBytes(5).toString('hex').toUpperCase();
+   if(!previous) tx.create(db.doc('codes/'+update.joinCode),{classId:req.params.classId,campaignId:ref.id});
+ }else{
+   if(previous) tx.delete(db.doc('codes/'+previous));
+   update.joinCode=null;
+ }
+ tx.update(ref,update);return update;});});
+route('delete','/classes/:classId/campaigns/:campaignId',async req=>{await owner(req);await assignmentBucket().deleteFiles({prefix:`assignments/${req.params.classId}/${req.params.campaignId}/`});await db.doc(`classes/${req.params.classId}/sources/${req.params.campaignId}`).delete();const sheet=db.doc(`classes/${req.params.classId}/campaigns/${req.params.campaignId}`);
+ await db.runTransaction(async tx=>{const current=await tx.get(sheet);if(current.data()?.joinCode)tx.delete(db.doc('codes/'+current.data().joinCode));tx.delete(sheet);});return {ok:true};});
 let classic;function classicContent(){return classic??=validateCampaign(JSON.parse(readFileSync(new URL('../content/classic.json',import.meta.url),'utf8')));}
 route('get','/classic',async()=>publicCampaign(classicContent()));
 async function availableScopes(uid,scopes){
@@ -126,7 +144,7 @@ route('get','/review',async req=>{
 route('post','/review',async req=>{
   const {rows}=await reviewPlan(req.user.uid);
   demand(rows.length,'Answer a question to unlock practice');
-  const id=randomUUID();const questions=rows.map(d=>d.data().question);const data={uid:req.user.uid,scope:rows[0].data().scope,review:true,reviewScopes:rows.map(d=>d.data().scope),lesson:{id:'review',questions},index:0,correct:0,total:questions.length,answers:[],completionKey:null,createdAt:Date.now(),finished:false};await db.runTransaction(async tx=>{const pr=profileRef(req.user.uid),ps=await tx.get(pr);demand(!ps.data().activeSession,'Resume or discard your active lesson first',409);tx.create(db.doc(`sessions/${id}`),data);tx.update(pr,{activeSession:id});});const {answer,correctOrder,explanation,optionFeedback,...question}=questions[0];return {id,total:questions.length,question,review:true};});
+  const id=randomUUID();const questions=rows.map(d=>d.data().question);const data={uid:req.user.uid,scope:rows[0].data().scope,review:true,reviewScopes:rows.map(d=>d.data().scope),lesson:{id:'review',questions},index:0,correct:0,total:questions.length,answers:[],completionKey:null,createdAt:Date.now(),finished:false};await db.runTransaction(async tx=>{const pr=profileRef(req.user.uid),ps=await tx.get(pr);demand(!ps.data().activeSession,'Resume or discard your active lesson first',409);tx.create(db.doc(`sessions/${id}`),data);tx.update(pr,{activeSession:id});});const question=publicQuestion(questions[0]);return {id,total:questions.length,question,review:true};});
 // A draft is an ungraded selection for the current question only.
 route('put','/sessions/:sessionId/draft',async req=>db.runTransaction(async tx=>{
   const ref=db.doc(`sessions/${req.params.sessionId}`);
@@ -135,11 +153,11 @@ route('put','/sessions/:sessionId/draft',async req=>db.runTransaction(async tx=>
   const v=snap.data();
   demand(Date.now()-v.createdAt<86400000,'Session expired',410);
   demand(!v.finished&&req.body.index===v.index,'Question changed. Resume the lesson again.',409);
-  validAnswer(v.lesson.questions[v.index],req.body.answer);
+  validAnswer(v.lesson.questions[v.index],req.body.answer,true);
   tx.update(ref,{draft:req.body.answer});
   return {index:v.index};
 }));
-route('get','/sessions/:sessionId',async req=>{const s=await db.doc(`sessions/${req.params.sessionId}`).get();demand(s.exists&&s.data().uid===req.user.uid,'Session not found',404);const v=s.data();demand(Date.now()-v.createdAt<86400000,'Session expired',410);let question=null;if(!v.finished){const {answer,correctOrder,explanation,optionFeedback,...q}=v.lesson.questions[v.index];question=q;}return {id:s.id,review:!!v.review,draft:v.draft??null,index:v.index,total:v.total,question,finished:v.finished,score:v.correct};});
+route('get','/sessions/:sessionId',async req=>{const s=await db.doc(`sessions/${req.params.sessionId}`).get();demand(s.exists&&s.data().uid===req.user.uid,'Session not found',404);const v=s.data();demand(Date.now()-v.createdAt<86400000,'Session expired',410);let question=null;if(!v.finished){question=publicQuestion(v.lesson.questions[v.index]);}return {id:s.id,review:!!v.review,draft:v.draft??null,index:v.index,total:v.total,question,finished:v.finished,score:v.correct};});
 
 async function campaignFor(req){if(!req.body.classId)return {content:classicContent(),scope:'classic'};const classId=text(req.body.classId,'class',100),id=text(req.body.campaignId,'campaign',100);const p=await profile(req.user.uid);demand(p.joined.includes(classId),'Join this class first',403);const s=await db.doc(`classes/${classId}/campaigns/${id}`).get();demand(s.exists&&released(s.data()),'Campaign is not published',404);return {content:s.data().content,scope:`${classId}:${id}:v${s.data().version}`};}
 route('post','/sessions',async req=>{const {content,scope}=await campaignFor(req);const lessons=lessonsOf(content),index=lessons.findIndex(l=>l.id===req.body.lessonId);demand(index>=0,'Lesson not found',404);const p=await profile(req.user.uid);demand(index===0||p.completed.includes(`${scope}:${lessons[index-1].id}`),'Finish the preceding lesson first',403);const l=lessons[index],id=randomUUID();const data={uid:req.user.uid,scope,lesson:l,index:0,correct:0,total:l.questions.length,answers:[],completionKey:`${scope}:${l.id}`,createdAt:Date.now(),finished:false};await db.runTransaction(async tx=>{const pr=profileRef(req.user.uid);const ps=await tx.get(pr);if(ps.data().activeSession){const active=await tx.get(db.doc(`sessions/${ps.data().activeSession}`));demand(!active.exists||active.data().finished||Date.now()-active.data().createdAt>=86400000,'Resume or discard your active lesson first',409);}tx.create(db.doc(`sessions/${id}`),data);tx.update(pr,{activeSession:id});});return {id,total:data.total,question:publicCampaign({units:[{lessons:[l]}]}).units[0].lessons[0].questions[0]};});
@@ -161,7 +179,7 @@ route('post','/sessions/:sessionId/answer',async req=>db.runTransaction(async tx
    tx.delete(practice);
    tx.set(mistakeRef,{question:q,scope,updatedAt:Date.now()});
  }
- const result={correct,explanation:q.optionFeedback&&q.type!=='order'?q.optionFeedback[req.body.answer]:q.explanation,correctAnswer:q.type==='order'?q.correctOrder:q.answer,finished:v.finished,index:v.index,score:v.correct,total:v.total,xpEarned:rewards.xpEarned,gemsEarned:rewards.gemsEarned};if(!v.finished){const {answer,correctOrder,explanation,optionFeedback,...next}=v.lesson.questions[v.index];result.question=next;}v.answers.push(result);tx.set(ref,v);return result;}));
+ const result={correct,explanation:q.optionFeedback&&Number.isInteger(req.body.answer)?q.optionFeedback[req.body.answer]:q.explanation,correctAnswer:q.type==='typed'?q.options[q.answer]:q.correctOrder??q.answer,finished:v.finished,index:v.index,score:v.correct,total:v.total,xpEarned:rewards.xpEarned,gemsEarned:rewards.gemsEarned};if(!v.finished){result.question=publicQuestion(v.lesson.questions[v.index]);}v.answers.push(result);tx.set(ref,v);return result;}));
 route('get','/classes/:classId/campaigns/:campaignId/progress',async req=>{
   await owner(req);
   const {classId,campaignId}=req.params;

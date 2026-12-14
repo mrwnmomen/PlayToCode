@@ -1,6 +1,7 @@
 import 'package:playtocode/widgets/verify_email.dart';
 import '../widgets/current_lesson_jump.dart';
 import '../widgets/order_editor.dart';
+import '../widgets/block_program.dart';
 import '../widgets/weekly.dart';
 import '../widgets/glass_navigation.dart';
 import 'lesson_intro_screen.dart';
@@ -229,7 +230,8 @@ class _AccountScreenState extends State<AccountScreen> {
 
 class LearningHome extends StatefulWidget {
   final CloudService cloud;
-  const LearningHome({super.key, required this.cloud});
+  final bool weeklyOnly;
+  const LearningHome({super.key, required this.cloud, this.weeklyOnly = false});
   @override
   State<LearningHome> createState() => _LearningHomeState();
 }
@@ -252,9 +254,11 @@ class _LearningHomeState extends State<LearningHome> {
   String? selectedCampaign;
   CloudService get cloud => widget.cloud;
   Map<String, dynamic> get p => cloud.profile!;
+  String get learnerView => p['role'] == 'instructor' ? '?view=learner' : '';
   @override
   void initState() {
     super.initState();
+    if (widget.weeklyOnly) tab = 1;
     reload();
   }
 
@@ -276,16 +280,16 @@ class _LearningHomeState extends State<LearningHome> {
     });
     try {
       final results = await Future.wait([
-        cloud.call('/classic'),
-        cloud.call('/classes'),
-        cloud.call('/league')
+        if (!widget.weeklyOnly) cloud.call('/classic'),
+        cloud.call('/classes$learnerView'),
+        if (!widget.weeklyOnly) cloud.call('/league')
       ]);
       await cloud.refresh();
       if (mounted) {
         setState(() {
-          classic = results[0] as Map<String, dynamic>;
-          classes = results[1] as List;
-          league = results[2] as Map<String, dynamic>;
+          if (!widget.weeklyOnly) classic = results[0] as Map<String, dynamic>;
+          classes = results[widget.weeklyOnly ? 0 : 1] as List;
+          if (!widget.weeklyOnly) league = results[2] as Map<String, dynamic>;
         });
         if (tab == 4) await action(loadPractice);
         if (tab == 1 && classes.isNotEmpty && !joining)
@@ -307,6 +311,7 @@ class _LearningHomeState extends State<LearningHome> {
 
   @override
   Widget build(BuildContext c) {
+    if (widget.weeklyOnly) return content(c, foam);
     final theme = p['theme'];
     final bg = tab == 1
         ? foam
@@ -340,94 +345,7 @@ class _LearningHomeState extends State<LearningHome> {
                   tooltip: 'Refresh',
                   icon: const Icon(Icons.refresh))
             ]),
-        body: loading
-            ? const Center(child: CircularProgressIndicator())
-            : error != null
-                ? Center(
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(error!),
-                    FilledButton(
-                        onPressed: reload, child: const Text('Try again'))
-                  ]))
-                : CurrentLessonJump(
-                    child: CurrentLessonJump(
-                        child: UnderBarContent(
-                            color: bg,
-                            child: Builder(
-                                builder: (body) => RefreshIndicator(
-                                    edgeOffset: MediaQuery.paddingOf(body).top,
-                                    onRefresh: reload,
-                                    child: ListView(
-                                        key: PageStorageKey('connected-$tab'),
-                                        padding: UnderBarContent.listPadding(
-                                            body,
-                                            horizontal: ((MediaQuery.sizeOf(c)
-                                                            .width -
-                                                        720) /
-                                                    2)
-                                                .clamp(20.0, double.infinity),
-                                            top: 20),
-                                        children: [
-                                          if (p['activeSession'] != null)
-                                            Card(
-                                                child: ListTile(
-                                                    title: const Text(
-                                                        'Continue your unfinished lesson'),
-                                                    leading: const Icon(
-                                                        Icons.play_circle),
-                                                    onTap: resumeLesson,
-                                                    trailing: IconButton(
-                                                        tooltip:
-                                                            'Discard unfinished lesson',
-                                                        icon: const Icon(Icons
-                                                            .delete_outline_rounded),
-                                                        onPressed:
-                                                            () => action(
-                                                                    () async {
-                                                                  final confirm = await showDialog<
-                                                                          bool>(
-                                                                      context:
-                                                                          c,
-                                                                      builder: (d) =>
-                                                                          AlertDialog(
-                                                                              title: const Text('Discard this lesson?'),
-                                                                              content: const Text('You will lose your answers for this session.'),
-                                                                              actions: [
-                                                                                TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
-                                                                                FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Discard session'))
-                                                                              ]));
-                                                                  if (confirm !=
-                                                                          true ||
-                                                                      !mounted)
-                                                                    return;
-                                                                  await cloud.call(
-                                                                      '/sessions/${p['activeSession']}',
-                                                                      method:
-                                                                          'DELETE');
-                                                                  await cloud
-                                                                      .refresh();
-                                                                })))),
-                                          Text(
-                                              [
-                                                'Classic Campaign',
-                                                'Classroom',
-                                                'This week’s league',
-                                                'Rewards and achievements',
-                                                'Your profile'
-                                              ][tab],
-                                              style: Theme.of(c)
-                                                  .textTheme
-                                                  .headlineMedium),
-                                          const SizedBox(height: 16),
-                                          ...switch (tab) {
-                                            0 => campaignWidgets(
-                                                classic!, 'classic'),
-                                            1 => weeklyWidgets(),
-                                            2 => leagueWidgets(),
-                                            3 => rewardWidgets(),
-                                            _ => profileWidgets()
-                                          }
-                                        ])))))),
+        body: content(c, bg),
         bottomNavigationBar: Padding(
             padding: EdgeInsets.only(
                 bottom: kIsWeb && CloudService.emulator ? 44 : 0),
@@ -449,6 +367,98 @@ class _LearningHomeState extends State<LearningHome> {
               },
             )));
   }
+
+  Widget content(BuildContext c, Color bg) => loading
+      ? const Center(child: CircularProgressIndicator())
+      : error != null
+          ? Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(error!),
+              FilledButton(onPressed: reload, child: const Text('Try again'))
+            ]))
+          : CurrentLessonJump(
+              child: CurrentLessonJump(
+                  child: UnderBarContent(
+                      color: bg,
+                      child: Builder(
+                          builder: (body) => RefreshIndicator(
+                              edgeOffset: MediaQuery.paddingOf(body).top,
+                              onRefresh: reload,
+                              child: ListView(
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
+                                  key: PageStorageKey('connected-$tab'),
+                                  padding: UnderBarContent.listPadding(body,
+                                      horizontal:
+                                          ((MediaQuery.sizeOf(c).width - 720) /
+                                                  2)
+                                              .clamp(20.0, double.infinity),
+                                      top: 20),
+                                  children: [
+                                    if (p['activeSession'] != null)
+                                      Card(
+                                          child: ListTile(
+                                              title: const Text(
+                                                  'Continue your unfinished lesson'),
+                                              leading:
+                                                  const Icon(Icons.play_circle),
+                                              onTap: resumeLesson,
+                                              trailing: IconButton(
+                                                  tooltip:
+                                                      'Discard unfinished lesson',
+                                                  icon: const Icon(Icons
+                                                      .delete_outline_rounded),
+                                                  onPressed:
+                                                      () => action(() async {
+                                                            final confirm = await showDialog<
+                                                                    bool>(
+                                                                context: c,
+                                                                builder: (d) =>
+                                                                    AlertDialog(
+                                                                        title: const Text(
+                                                                            'Discard this lesson?'),
+                                                                        content:
+                                                                            const Text('You will lose your answers for this session.'),
+                                                                        actions: [
+                                                                          TextButton(
+                                                                              onPressed: () => Navigator.pop(d),
+                                                                              child: const Text('Cancel')),
+                                                                          FilledButton(
+                                                                              onPressed: () => Navigator.pop(d, true),
+                                                                              child: const Text('Discard session'))
+                                                                        ]));
+                                                            if (confirm !=
+                                                                    true ||
+                                                                !mounted)
+                                                              return;
+                                                            await cloud.call(
+                                                                '/sessions/${p['activeSession']}',
+                                                                method:
+                                                                    'DELETE');
+                                                            await cloud
+                                                                .refresh();
+                                                          })))),
+                                    if (!widget.weeklyOnly)
+                                      Text(
+                                          [
+                                            'Classic Campaign',
+                                            'Classroom',
+                                            'This week’s league',
+                                            'Rewards and achievements',
+                                            'Your profile'
+                                          ][tab],
+                                          style: Theme.of(c)
+                                              .textTheme
+                                              .headlineMedium),
+                                    const SizedBox(height: 16),
+                                    ...switch (tab) {
+                                      0 => campaignWidgets(classic!, 'classic'),
+                                      1 => weeklyWidgets(),
+                                      2 => leagueWidgets(),
+                                      3 => rewardWidgets(),
+                                      _ => profileWidgets()
+                                    }
+                                  ]))))));
 
   Future<void> resumeLesson() => action(() async {
         final session = await cloud.call('/sessions/${p['activeSession']}')
@@ -640,7 +650,8 @@ class _LearningHomeState extends State<LearningHome> {
   int selection = 0;
   Future<void> selectLobby(String id, {String? campaign}) async {
     final request = ++selection;
-    final items = await cloud.call('/classes/$id/campaigns') as List;
+    final items =
+        await cloud.call('/classes/$id/campaigns$learnerView') as List;
     if (!mounted || request != selection) return;
     final desired = campaign ?? (id == selectedClass ? selectedCampaign : null);
     final chosen = items.isEmpty
@@ -650,7 +661,7 @@ class _LearningHomeState extends State<LearningHome> {
             : items.last['id'] as String;
     final content = chosen == null
         ? null
-        : await cloud.call('/classes/$id/campaigns/$chosen');
+        : await cloud.call('/classes/$id/campaigns/$chosen$learnerView');
     if (!mounted || request != selection) return;
     setState(() {
       joining = false;
@@ -669,13 +680,14 @@ class _LearningHomeState extends State<LearningHome> {
             join: (code, _) async {
               final joined = await cloud
                   .call('/classes/join', method: 'POST', data: {'code': code});
-              final updated = await cloud.call('/classes') as List;
+              final updated = await cloud.call('/classes$learnerView') as List;
               if (!mounted) return;
               setState(() {
                 classes = updated;
                 joining = true;
               });
-              await selectLobby(joined['id']);
+              await selectLobby(joined['id'],
+                  campaign: joined['campaignId'] as String?);
             }),
         if (classes.isNotEmpty)
           TextButton(
@@ -960,9 +972,24 @@ class _OnlineLessonState extends State<OnlineLesson> {
   int index = 0;
   int? selection;
   List<int> order = [];
+  final typed = TextEditingController();
+  bool get blocks => q['type'] == 'blocks';
+  bool get writing => q['type'] == 'typed';
+  bool get ordered => q['type'] == 'order' || blocks;
+  dynamic get submission => writing
+      ? typed.text
+      : ordered
+          ? List<int>.of(order)
+          : selection;
+  bool get ready => writing
+      ? typed.text.trim().isNotEmpty
+      : ordered
+          ? !order.contains(-1)
+          : selection != null;
   final questionScroll = ScrollController();
   @override
   void dispose() {
+    typed.dispose();
     questionScroll.dispose();
     super.dispose();
   }
@@ -976,7 +1003,9 @@ class _OnlineLessonState extends State<OnlineLesson> {
     index = widget.session['index'] as int? ?? 0;
     resetOrder();
     final draft = widget.session['draft'];
-    if (q['type'] == 'order' && draft is List) {
+    if (writing && draft is String) {
+      typed.text = draft;
+    } else if (ordered && draft is List) {
       order = List<int>.from(draft);
     } else if (draft is int) {
       selection = draft;
@@ -984,7 +1013,10 @@ class _OnlineLessonState extends State<OnlineLesson> {
   }
 
   void resetOrder() {
-    order = List.generate((q['options'] as List).length, (i) => i);
+    typed.clear();
+    order = blocks
+        ? List.filled('___'.allMatches(q['code'] as String).length, -1)
+        : List.generate((q['options'] as List).length, (i) => i);
     selection = null;
     if (questionScroll.hasClients) questionScroll.jumpTo(0);
   }
@@ -1029,10 +1061,7 @@ class _OnlineLessonState extends State<OnlineLesson> {
       final r = await widget.cloud.call(
           '/sessions/${widget.session['id']}/answer',
           method: 'POST',
-          data: {
-            'index': index,
-            'answer': q['type'] == 'order' ? order : selection
-          });
+          data: {'index': index, 'answer': submission});
       if (mounted) {
         setState(() => result = r as Map<String, dynamic>);
         final finished = result!['finished'] == true;
@@ -1062,9 +1091,11 @@ class _OnlineLessonState extends State<OnlineLesson> {
         explanation: r['explanation'],
         solution: correct
             ? null
-            : q['type'] == 'order'
-                ? (key as List).map((i) => q['options'][i]).join(' → ')
-                : q['options'][key],
+            : writing
+                ? key as String
+                : ordered
+                    ? (key as List).map((i) => q['options'][i]).join(' → ')
+                    : q['options'][key],
         reward: r['finished'] == true
             ? "${r['score']} / ${r['total']} correct · +${r['xpEarned']} XP · +${r['gemsEarned']} gems"
             : null,
@@ -1074,9 +1105,7 @@ class _OnlineLessonState extends State<OnlineLesson> {
   Widget _actionButton(BuildContext context) {
     if (result == null) {
       return FilledButton(
-          onPressed: busy || (selection == null && q['type'] != 'order')
-              ? null
-              : check,
+          onPressed: busy || !ready ? null : check,
           child: Text(
               busy ? (leaving ? 'Saving…' : 'Checking…') : 'Check answer'));
     }
@@ -1116,12 +1145,9 @@ class _OnlineLessonState extends State<OnlineLesson> {
       final path = '/sessions/${widget.session['id']}';
       if (choice == 'discard') {
         await widget.cloud.call(path, method: 'DELETE');
-      } else if (result == null &&
-          (selection != null || q['type'] == 'order')) {
-        await widget.cloud.call('$path/draft', method: 'PUT', data: {
-          'index': index,
-          'answer': q['type'] == 'order' ? List<int>.of(order) : selection
-        });
+      } else if (result == null && (ready || blocks)) {
+        await widget.cloud.call('$path/draft',
+            method: 'PUT', data: {'index': index, 'answer': submission});
       }
       if (!mounted) return;
       setState(() => allowPop = true);
@@ -1185,7 +1211,9 @@ class _OnlineLessonState extends State<OnlineLesson> {
                                     ? 'Review'
                                     : null),
                             const SizedBox(height: 16),
-                            if (q['code'] != null && q['code'].isNotEmpty)
+                            if (!blocks &&
+                                q['code'] != null &&
+                                q['code'].isNotEmpty)
                               Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
                                   child: CodeExample(q['code'],
@@ -1193,7 +1221,33 @@ class _OnlineLessonState extends State<OnlineLesson> {
                                       inserted: selection == null
                                           ? null
                                           : q['options'][selection])),
-                            if (q['type'] == 'order')
+                            if (writing)
+                              TextField(
+                                  controller: typed,
+                                  enabled: !busy && result == null,
+                                  autocorrect: false,
+                                  enableSuggestions: false,
+                                  maxLength: 3000,
+                                  decoration: const InputDecoration(
+                                      labelText: 'Type the missing code',
+                                      counterText: ''),
+                                  onChanged: (_) => setState(() {}))
+                            else if (blocks)
+                              BlockProgram(
+                                  key: ValueKey(q['id']),
+                                  question: local.Question(
+                                      id: q['id'],
+                                      type: 'blocks',
+                                      prompt: q['prompt'],
+                                      code: q['code'],
+                                      options: List<String>.from(q['options']),
+                                      hint: q['hint'],
+                                      explanation: ''),
+                                  slots: order,
+                                  locked: busy || result != null,
+                                  change: (next) =>
+                                      setState(() => order = next))
+                            else if (q['type'] == 'order')
                               OrderEditor(
                                   key: ValueKey(q['id']),
                                   lines: List<String>.from(q['options']),

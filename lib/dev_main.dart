@@ -12,7 +12,7 @@ import 'main.dart' show Foundry, Welcome, playToCodeTheme, ink, yellow;
 import 'screens/lesson_screen.dart';
 import 'services/app_state.dart';
 
-const labVersion = '1.0.24+25';
+const labVersion = '1.0.25+26';
 
 Future<void> main() async {
   // Use AOT on a physical phone so Home Screen launches need no debugger.
@@ -793,11 +793,11 @@ class _DeskState extends State<Desk> {
                           },
                           section('What’s new · v$labVersion', const [
                             Text(
-                                '• Review past mistakes, including ones you corrected.'),
+                                '• Join live classrooms from Weekly in Cloud.'),
                             Text(
-                                '• Retry any notebook question without changing lesson XP.'),
+                                '• Play assignments published by your instructor.'),
                             Text(
-                                '• Restored draggable code cards and colorful puzzle slots.'),
+                                '• All 278 Classic questions now match the server.'),
                           ]),
                         ])))),
         bottomNavigationBar: Theme(

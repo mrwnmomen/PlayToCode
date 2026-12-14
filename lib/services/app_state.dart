@@ -27,7 +27,6 @@ class AppState extends ChangeNotifier {
   bool onboarded = false, sound = true;
   int xp = 0;
   final Set<String> completedLessonIds = {}, mistakes = {};
-  final Set<String> mistakeHistory = {};
   final Map<String, int> questionCounts = {};
   final Map<String, bool> firstAttempts = {};
   // Calendar dates keep practice intervals stable across daylight saving changes.
@@ -190,13 +189,6 @@ class AppState extends ChangeNotifier {
       throw const FormatException('Invalid checkpoint score');
     final counts = Map<String, int>.from(j['questionCounts'] as Map);
     final attempts = Map<String, bool>.from(j['firstAttempts'] as Map);
-    final history = (j['mistakeHistory'] as List? ?? [])
-        .cast<String>()
-        .where(known.containsKey)
-        .toSet()
-      ..addAll(savedMistakes)
-      ..addAll(attempts.keys
-          .where((id) => attempts[id] == false && known.containsKey(id)));
     if (![5, 10, 15].contains(goal) ||
         savedXp < 0 ||
         counts.values.any((v) => v < 0) ||
@@ -231,9 +223,6 @@ class AppState extends ChangeNotifier {
     completedLessonIds
       ..clear()
       ..addAll(completed);
-    mistakeHistory
-      ..clear()
-      ..addAll(history);
     mistakes
       ..clear()
       ..addAll(savedMistakes);
@@ -353,7 +342,6 @@ class AppState extends ChangeNotifier {
         'xp': xp,
         'completedLessonIds': completedLessonIds.toList(),
         'mistakes': mistakes.toList(),
-        'mistakeHistory': mistakeHistory.toList(),
         'checkpointBest': _best,
         'reviewDue': _due,
         'reviewStrength': _strength,
@@ -496,17 +484,6 @@ class AppState extends ChangeNotifier {
     return pool;
   }
 
-  bool retryMistake(String id) {
-    if (session != null ||
-        !mistakeHistory.contains(id) ||
-        !curriculum!.questionById.containsKey(id)) return false;
-    session = LessonSession(questionIds: [id], startedAt: now());
-    lastResult = null;
-    _initializeQuestion();
-    _changed();
-    return true;
-  }
-
   bool startReview({String? unitId}) {
     if (session != null) return false;
     final ids = practiceIds(unitId: unitId);
@@ -618,7 +595,6 @@ class AppState extends ChangeNotifier {
       _strength.remove(q.id);
       _due.remove(q.id);
       mistakes.add(q.id);
-      mistakeHistory.add(q.id);
     }
     final date = _date(now());
     questionCounts[date] = (questionCounts[date] ?? 0) + 1;
@@ -679,7 +655,6 @@ class AppState extends ChangeNotifier {
   void resetProgress() {
     completedLessonIds.clear();
     mistakes.clear();
-    mistakeHistory.clear();
     _best.clear();
     _due.clear();
     _strength.clear();

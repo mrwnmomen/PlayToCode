@@ -34,6 +34,25 @@ class FakeCloud extends CloudService {
 
 void main() {
   testWidgets(
+      'Cloud Weekly joins a specific published week without loading the portal',
+      (tester) async {
+    final cloud = HomeCloud();
+    cloud.profile!['role'] = 'instructor';
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: LearningHome(cloud: cloud, weeklyOnly: true))));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'ABCDEF1234');
+    await tester.ensureVisible(find.text('Join a class'));
+    await tester.tap(find.text('Join a class'));
+    await tester.pumpAndSettle();
+    expect(cloud.requests,
+        contains('/classes/class1/campaigns/week1?view=learner'));
+    expect(cloud.requests, isNot(contains('/classic')));
+    expect(cloud.requests, isNot(contains('/league')));
+    expect(find.text('Class leaderboard'), findsOneWidget);
+  });
+
+  testWidgets(
       'system back saves the ungraded online selection for the same question',
       (tester) async {
     final cloud = FakeCloud();
@@ -326,7 +345,7 @@ class HomeCloud extends CloudService {
   Future<dynamic> call(String path,
       {String method = 'GET', Map<String, dynamic>? data}) async {
     requests.add(path);
-    return switch (path) {
+    return switch (path.split('?').first) {
       '/review' => {'available': 5, 'due': 3, 'count': 0},
       '/classic' => course,
       '/classes' => joined
@@ -336,10 +355,12 @@ class HomeCloud extends CloudService {
           : [],
       '/classes/join' => () {
           joined = true;
-          return {'id': 'class1'};
+          return {'id': 'class1', 'campaignId': 'week1'};
         }(),
       '/classes/class1/campaigns' => [
-          {'id': 'week1', 'title': 'Week 1'}
+          {'id': 'week1', 'title': 'Week 1'},
+          if (profile!['role'] == 'instructor')
+            {'id': 'week2', 'title': 'Week 2'}
         ],
       '/classes/class1/campaigns/week1/standings' => {
           'members': [
