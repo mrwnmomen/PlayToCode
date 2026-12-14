@@ -305,8 +305,26 @@ class AppState extends ChangeNotifier {
         (s.selectedIndex! < 0 || s.selectedIndex! >= q.options.length)) {
       throw const FormatException('Invalid selection');
     }
-    if (s.typed.length > 80 ||
-        ((q.isBlocks || q.isOrder) && !q.validBlocks(s.order)))
+    // v1.0.22 stored empty editor slots as -1. Preserve placed lines
+    // and fill only the gaps with the unused options in their original order.
+    if (q.isOrder &&
+        !s.checked &&
+        s.order.contains(-1) &&
+        q.validBlocks(s.order)) {
+      final unused =
+          q.options.asMap().keys.where((id) => !s.order.contains(id)).iterator;
+      s.order = [
+        for (final id in s.order)
+          id != -1 ? id : (unused.moveNext() ? unused.current : -1)
+      ];
+    }
+    if (q.isOrder &&
+        (s.order.length != q.options.length ||
+            s.order.toSet().length != q.options.length ||
+            s.order.any((v) => v < 0 || v >= q.options.length))) {
+      throw const FormatException('Invalid order');
+    }
+    if (s.typed.length > 80 || (q.isBlocks && !q.validBlocks(s.order)))
       throw const FormatException('Invalid draft');
     if (s.checked &&
         ((!ready(q, s)) ||
@@ -486,16 +504,18 @@ class AppState extends ChangeNotifier {
     s.checked = false;
     s.typed = '';
     final q = currentQuestion!;
-    s.order = q.isBlocks || q.isOrder
+    s.order = q.isBlocks
         ? List.filled(q.correctOrder.length, -1)
         : List.generate(q.options.length, (i) => i);
   }
 
   static bool ready(Question q, LessonSession s) => q.isTyped
       ? s.typed.trim().isNotEmpty
-      : q.isBlocks || q.isOrder
+      : q.isBlocks
           ? q.validBlocks(s.order) && !s.order.contains(-1)
-          : s.selectedIndex != null;
+          : q.isOrder
+              ? s.order.isNotEmpty
+              : s.selectedIndex != null;
 
   void typeAnswer(String value) {
     final s = session;
@@ -540,7 +560,11 @@ class AppState extends ChangeNotifier {
     final s = session;
     final q = currentQuestion;
     if (s == null || q == null || s.checked || !q.isOrder) return;
-    if (!q.validBlocks(order)) return;
+    if (order.length != q.options.length ||
+        order.toSet().length != order.length ||
+        order.any((v) => v < 0 || v >= order.length)) {
+      return;
+    }
     s.order = List.of(order);
     _changed();
   }

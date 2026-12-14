@@ -1,4 +1,3 @@
-import 'compiler_panel.dart';
 import 'package:flutter/material.dart';
 import '../models/curriculum.dart';
 
@@ -21,7 +20,6 @@ class BlockProgram extends StatefulWidget {
 
 class _BlockProgramState extends State<BlockProgram> {
   int? selected;
-  final history = <List<int>>[];
   List<int> get slots => widget.slots;
   int get active => selected ?? slots.indexOf(-1);
   void put(int slot, int id) {
@@ -31,7 +29,6 @@ class _BlockProgramState extends State<BlockProgram> {
     if (old >= 0 && id != -1) result[old] = result[slot];
     result[slot] = id;
     setState(() => selected = id == -1 ? slot : null);
-    history.add(List.of(slots));
     widget.change(result);
   }
 
@@ -176,61 +173,44 @@ class _BlockProgramState extends State<BlockProgram> {
     for (final line in widget.question.code!.split('\n')) {
       final depth = line.length - line.trimLeft().length;
       final opening = line.endsWith('{');
-      lines.add(Row(children: [
-        SizedBox(
-            width: 24,
-            child: Text('${lines.length + 1}',
-                style: const TextStyle(
-                    color: Color(0xffbdb8dc),
-                    fontSize: 12,
-                    fontFamily: 'JetBrains Mono'))),
-        Expanded(
-            child: Padding(
-                padding: EdgeInsets.only(left: depth * 5.0, bottom: 5),
-                child: line.contains('___')
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                            slot(index++),
-                            if (opening)
-                              const Text('{',
-                                  style: TextStyle(
-                                      fontFamily: 'JetBrains Mono',
-                                      color: Colors.white))
-                          ])
-                    : Text(line.trimLeft(),
-                        style: const TextStyle(
-                            fontFamily: 'JetBrains Mono',
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold))))
-      ]));
+      lines.add(Padding(
+          padding: EdgeInsets.only(left: depth * 5.0, bottom: 5),
+          child: line.contains('___')
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                      slot(index++),
+                      if (opening)
+                        const Text('{',
+                            style: TextStyle(
+                                fontFamily: 'JetBrains Mono', color: _purple))
+                    ])
+              : Text(line.trimLeft(),
+                  style: const TextStyle(
+                      fontFamily: 'JetBrains Mono',
+                      color: _ink,
+                      fontWeight: FontWeight.bold))));
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (!widget.locked)
         const Text(
             'Tap a slot to choose a piece. Hold and drag to swap. Some pieces are extras.'),
-      const SizedBox(height: 12),
-      CompilerPanel(
-          slots: slots,
-          locked: widget.locked,
-          undo: history.isEmpty
-              ? null
-              : () {
-                  setState(() => selected = null);
-                  widget.change(history.removeLast());
-                },
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch, children: lines)),
-      if (!widget.locked && slots.any((v) => v >= 0))
-        Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-                onPressed: () {
-                  history.add(List.of(slots));
-                  setState(() => selected = null);
-                  widget.change(List.filled(slots.length, -1));
-                },
-                child: const Text('Clear'))),
+      Row(children: [
+        Expanded(
+            child: Text(
+                'Program · ${slots.where((v) => v >= 0).length}/${slots.length}',
+                style: const TextStyle(fontFamily: 'Lilita', fontSize: 20))),
+        if (!widget.locked)
+          TextButton(
+              onPressed: slots.every((v) => v < 0)
+                  ? null
+                  : () {
+                      setState(() => selected = null);
+                      widget.change(List.filled(slots.length, -1));
+                    },
+              child: const Text('Clear'))
+      ]),
+      ...lines,
       if (!widget.locked) ...[
         const SizedBox(height: 12),
         Text(
